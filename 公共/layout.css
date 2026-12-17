@@ -1,0 +1,102 @@
+/* 横向图版。总览和三张独立预览沿用同一个 1440 × 800 画布。 */
+:root{
+  --page:#f3f1eb;--surface:#fffefa;--line:#c9cfc6;--ink:#273e3d;
+  --heading:#193535;--accent:#2c6562;--secondary:#596b67;--clay:#a44d35;
+  --display:Georgia,"Songti SC",SimSun,serif;--divider:#8da098
+}
+main{padding:0 24px 6px}
+.mast{height:72px;margin:0;padding:0;gap:21px;border-color:var(--divider)}
+.mast h1{font:700 32px/1.3 var(--display);letter-spacing:.055em;white-space:nowrap}
+.mast .range{flex:1;display:flex;align-items:center;justify-content:space-between;
+  color:var(--clay);font:400 22px/1.2 Georgia,serif;font-variant-numeric:lining-nums}
+.mast .mast-source{color:var(--secondary);font:12px/1.5 var(--sans);margin:0}
+.mast-source a{color:var(--ink);text-decoration:none}
+.mast-source a:hover{text-decoration:underline}
+.workspace{
+  grid-template-columns:226px minmax(0,1fr) minmax(0,1.28fr);
+  grid-template-rows:minmax(0,1fr) 0 78px;gap:0
+}
+#filterHost,.workspace .world-card,.workspace .right{margin-block:15px 13px}
+#filterHost{padding-right:17px;border-right:1px solid var(--line)}
+.world-card,#world>.panel,.right>.panel,.global-time{
+  border:0;border-radius:0;box-shadow:none;background:transparent
+}
+.world-card{padding:0 18px}
+.world-title,.right>.panel{padding:0}
+.world-title,.right .section-head{align-items:center;min-height:28px}
+.workspace .panel h2,.world-title h2{font:700 20px/28px var(--display);letter-spacing:.035em;gap:8px}
+#count,#seat-reading{font:12.5px/1.4 var(--sans);white-space:nowrap}
+.chart-help button{border-color:#91a59c;color:#496965;width:16px;height:16px;font-weight:500;letter-spacing:0}
+.chart-help [role=tooltip],.atlas-tip,.tail-panel{
+  background:#fffdf8;color:var(--ink);border:1px solid var(--line);border-radius:4px;box-shadow:0 3px 10px #243a3817
+}
+.world-title .chart-help [role=tooltip],.section-head .chart-help [role=tooltip]{
+  white-space:normal;font:12.5px/1.55 var(--sans);color:var(--ink)
+}
+#world .heading{display:none}
+#world .mark-label,#world .edge-label{stroke:var(--page);fill:var(--heading);stroke-linejoin:round}
+#world .mark-label{stroke-width:1.65px;font-weight:600}
+#world .mark-label tspan+tspan{font-weight:500}
+#world .edge-label{stroke-width:1.4px;font-weight:500}
+#world .leader{stroke-width:.8;stroke-linejoin:round}
+.world-card .asteroid-band{flex-basis:151px;padding:9px 0 0;background:transparent;border-radius:0}
+.trajectory-head h3{font:700 17px/24px var(--display);color:var(--heading)}
+#flightName{font-size:12.5px;color:var(--ink)}
+#astNow{color:var(--heading)}
+#flightGain small,#flightUnit{font-size:12px;color:var(--secondary)}
+#flightRatio{font:600 19px/1.2 var(--sans);color:var(--clay)}
+.flight-meta{margin-top:2px}
+#flightNote{color:var(--clay)}
+#asteroids #flight-wash stop{stop-color:var(--accent)}
+#asteroids path[stroke="#2c795d"]{stroke:var(--accent)}
+#asteroids line[stroke="#dce6df"]{stroke:#cbd4cc}
+#asteroids path[stroke="#d3ded6"]{stroke:#a8b7ae}
+.right{gap:0;padding-left:19px;border-left:1px solid var(--line)}
+.right>.panel:first-child{padding-bottom:14px}
+.right .filter-well{position:absolute;top:0;left:189px;right:0;height:28px;margin:0}
+.right .filter-well #chips{max-height:28px;scrollbar-width:thin;gap:4px}
+.right .filter-well #chips button{
+  font-size:12px;line-height:18px;border-radius:3px;padding:1px 6px;border-width:0 0 0 3px
+}
+.right #pies{position:relative;inset:auto;display:block;flex:none;height:39px;margin:5px 0 0}
+.right #pies figure{position:absolute;top:0;transform:translateX(-50%)}
+.right #pies svg{width:39px;height:39px}
+.right #pies figcaption{display:none}
+.right .parallel-scroll,.right .parallel-stage{height:287px}
+#parallel .scale text,#parallel [data-axis] .category .cat-label{
+  font:12.5px var(--sans);fill:#334845;stroke:var(--page);stroke-width:3.3px
+}
+#parallel [data-axis] .axis-title{font:600 14px var(--sans);fill:var(--heading)}
+#parallel .axis-track{fill:#e1e6df;stroke:#a5b3ac;stroke-width:.7}
+#parallel .scale line{stroke:#71857d}
+#parallel .block{fill:var(--axis-ink);fill-opacity:.26;stroke:var(--page);stroke-width:1.25}
+#parallel .category:is(:hover,:focus-visible) .block{fill-opacity:.63}
+#parallel .category.picked .block{fill:var(--axis-ink);fill-opacity:.94;stroke:var(--page)}
+#parallel [data-axis] .category.picked .cat-label{fill:var(--axis-ink);font-weight:700}
+#parallel .anchor-band{fill:var(--clay);stroke:#994931}
+.right .seat-flow{padding-top:11px;border-top:1px solid var(--line)}
+.right .seat-flow .section-head{gap:5px 10px}
+.right .seat-key{gap:4px 17px}
+.right .seat-key span{color:var(--ink);font-size:12.5px}
+.right .seat-key i{width:9px;height:9px;border-radius:50%}
+.right .seat-axis{font-size:17px;fill:#50645e}
+.global-time{border-top:1px solid var(--divider);color:var(--heading)}
+.time-controls{padding-left:0}
+.time-controls #play:hover{background:var(--heading)}
+#editionText{font:600 21px/34px var(--display);font-variant-numeric:lining-nums tabular-nums}
+#playRate{border:0;border-bottom:1px solid #a6b5aa;border-radius:0}
+.time-line{background:linear-gradient(90deg,var(--accent) var(--progress),#bec9bf var(--progress))}
+#time::-webkit-slider-thumb{background:var(--accent);border-color:var(--page);box-shadow:0 0 0 1px var(--accent)}
+#time::-moz-range-thumb{background:var(--accent);border-color:var(--page);box-shadow:0 0 0 1px var(--accent)}
+#yearTicks b{font:13px/16px var(--sans);color:var(--secondary)}
+#milestones button{color:var(--ink);font-size:12.5px}
+#milestones button::before{background:#9d9d8f}
+#milestones button::after{background:#b36a50;box-shadow:0 0 0 1.5px var(--page);border-radius:50%}
+#milestones button:hover,#milestones button[aria-current]{color:var(--clay)}
+#milestones button[aria-current]::after{background:var(--clay)}
+html[data-preview] .right{border:0}
+html[data-preview="1"] .world-card{padding-right:0}
+html[data-preview="2"] .right .parallel-scroll,html[data-preview="2"] .right .parallel-stage{height:372px}
+html[data-preview="2"] .right>.panel:first-child{justify-content:center;padding:0}
+html[data-preview="2"] .right .filter-well{top:calc(50% - 222px)}
+html[data-preview="3"] .seat-flow{border:0;padding-top:0}

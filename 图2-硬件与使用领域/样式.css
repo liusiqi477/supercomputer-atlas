@@ -1,0 +1,37 @@
+/* 标题区固定为 40px，筛选项独立换行、滚动。 */
+.filter-well{height:40px;flex:none;margin:3px 218px 2px 0;min-width:0;display:grid;align-items:center}
+.filter-well .mini{margin:0}.filter-well #chips:not(:empty)+.mini{display:none}
+.right .filter-well #chips{display:flex;align-content:flex-start;flex-wrap:wrap;gap:2px 4px;overflow:auto;max-height:40px;min-height:0;margin:0}
+.right .filter-well #chips:empty{display:none}
+.filter-well #chips button{font-size:11px;line-height:15px;padding:1px 5px;border-radius:4px;border:1px solid var(--chip-ink);border-left-width:3px;color:#333a32;background:var(--chip-bg)}
+#parallel .category.picked .block{fill:var(--axis-ink);stroke:var(--axis-ink);stroke-width:.7}
+#parallel .category .cat-label{fill:var(--foreground);font-size:11px;pointer-events:none}
+#parallel .category.picked .cat-label{fill:var(--axis-ink)}
+.tail-panel{position:fixed;z-index:60;width:234px;max-height:320px;overflow:auto;padding:10px 12px;background:#fffefa;color:#23382f;border:1px solid #d9dcd1;border-radius:7px;box-shadow:0 4px 16px rgba(0,0,0,.16)}
+.tail-panel b{display:block;font-size:12px;font-weight:600;margin-bottom:7px}
+.tail-panel .tail-list{display:grid;grid-template-columns:1fr;gap:2px}
+.tail-panel .tail-list button{font-size:11px;text-align:left;padding:3px 7px;border:0;border-radius:4px;background:#eef1ec;color:inherit;cursor:pointer}
+.tail-panel .tail-list button:hover{background:#e2e9df}
+.tail-panel .tail-list button.on{background:#e3efe6;color:#245d4b}
+#parallel .brush .selection{fill:var(--axis-ink);fill-opacity:.28;stroke:none}
+#parallel .brush .handle{fill:var(--axis-ink)}
+.right .parallel-scroll,.right .parallel-stage,
+html[data-preview="2"] .parallel-stage,html[data-preview="2"] .parallel-scroll{height:314px}
+#parallel .highlight{stroke-width:3.2;stroke-linecap:round}
+.right #pies{top:7px;right:12px;gap:9px}
+.right #pies svg{width:43px;height:43px}
+.right #pies figcaption{color:var(--axis-ink);font-size:10px}
+
+.right>.panel:first-child{padding-bottom:9px}
+.right .filter-well{height:33px;margin:3px 234px 5px 0}
+.right .filter-well #chips{max-height:33px;gap:3px 5px}
+.right #pies{top:9px;right:12px;gap:12px}
+.right #pies svg{width:40px;height:40px}
+.right #pies figcaption{font-size:11px}
+#parallel .category.picked .block{fill:#d6e8de;stroke:var(--accent)}
+
+.tail-panel[hidden]{display:none}
+.tail-panel .tail-list button{font-size:12px;padding:5px 8px;overflow-wrap:anywhere}
+.tail-panel .tail-list button.on{background:#d8e9e0;color:#1c5241;font-weight:600}
+#parallel .category[aria-expanded=true] .block{stroke:var(--accent);stroke-width:1.8}
+#parallel .category[aria-controls="tailPanel"] .cat-label{pointer-events:auto;cursor:pointer}

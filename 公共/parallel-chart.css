@@ -1,0 +1,11 @@
+*{box-sizing:border-box}
+body{background:#f5f5f5;color:#222;font:12px/1.5 Arial,"Microsoft YaHei",sans-serif;margin:8px}
+main{max-width:1700px;margin:auto} h2{font-size:20px;margin:12px 0 8px}header p{margin:2px 0}a{color:#245d91}
+.guide{margin:16px 0 8px}.parallel-scroll{overflow-x:auto}.parallel-stage{position:relative;min-width:820px;height:400px}#parallel,#lineCanvas{position:absolute;inset:0;width:100%;height:100%}#lineCanvas{pointer-events:none}
+.axis-title{text-anchor:middle;font-size:12px;fill:#444;font-weight:bold;cursor:grab}.axis-title:active{cursor:grabbing}
+.axis-track{fill:#f5f5f5;stroke:gray}.scale .domain{display:none}.scale line{stroke:#666;stroke-dasharray:2 2;opacity:.65}.scale text,.cat-label{fill:#454545;font:10px Arial,"Microsoft YaHei",sans-serif;paint-order:stroke;stroke:#f5f5f5;stroke-width:3px;stroke-linejoin:round}.cat-label{text-anchor:end}
+.block{fill:#ddd;stroke:gray;stroke-width:.7}.category{cursor:pointer}.category.picked .block{fill:#ffe880;stroke:#292929;stroke-width:1.3}.portion{fill:steelblue;pointer-events:none}.brush .selection{fill:gold;fill-opacity:.42;stroke:#333;cursor:move}.brush .overlay{cursor:crosshair}.brush .handle{fill:#664f08;fill-opacity:.55}.highlight{fill:none;stroke:#284f70;stroke-width:2;pointer-events:none}
+.status{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;border-top:1px solid #ccc;padding:8px 0}.status span:first-child{font-weight:bold}button,input{font:inherit}button{cursor:pointer}.status button{margin-left:auto}
+summary{cursor:pointer}details{margin-top:6px}.table-scroll{max-height:250px;overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:5px 8px;border-bottom:1px solid #ddd;text-align:left}th{position:sticky;top:0;background:#eee}td small{display:block;color:#666}.search-label{display:block;margin:8px 0}.search-label input{margin-left:8px}
+.tip{position:fixed;background:white;border:1px solid #888;border-top:3px solid steelblue;padding:8px 12px;max-width:min(340px,95vw);pointer-events:none;z-index:4}.tip strong,.tip small{display:block}.tip dl{display:grid;grid-template-columns:auto 1fr;gap:3px 8px}.tip dd{margin:0}.tip dt{color:#666}
+.category{pointer-events:bounding-box}
