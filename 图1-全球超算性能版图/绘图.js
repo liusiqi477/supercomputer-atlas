@@ -1,6 +1,6 @@
 'use strict';
 // 本图的页面结构与绘图逻辑。总览与单图预览共用此文件。
-document.getElementById('slot-1').insertAdjacentHTML('beforebegin', `<section class="world-card"><div class="world-title"><h2>全球超算性能版图<span class="chart-help"><button type="button" aria-label="性能版图的编码与操作说明" aria-describedby="mapGuide">i</button><span id="mapGuide" role="tooltip"><b>面积</b>表示实测性能占全榜的比例。<br><b>颜色</b>区分国家或地区。每格一台，颜色越深表示上榜次数越多，金边标出榜首。<br><b>联动</b>点击单机，在图二定位。<br><b>火箭</b>横向位置表示相对首期榜首的性能倍数，每向右一格增长至十倍。</span></span></h2><span id="count"></span></div><div id="world"></div>
+document.getElementById('slot-1').insertAdjacentHTML('beforebegin', `<section class="world-card"><div class="world-title"><h2>全球超算性能版图<span class="chart-help"><button type="button" aria-label="性能版图的编码与操作说明" aria-describedby="mapGuide">i</button><span id="mapGuide" role="tooltip"><b>面积</b>表示实测性能占全榜的比例。<br><b>颜色</b>区分国家或地区。每格一台，颜色越深表示上榜次数越多，金边标出榜首。<br><b>联动</b>点击单机，在图二定位。<br><b>火箭</b>横向位置表示相对首期榜首的性能倍数，每向右一格增长至十倍。</span></span></h2><span id="count"></span></div><div class="shade-legend" aria-label="累计上榜次数颜色深浅比例尺"><span class="sl-label">颜色越深<small>累计上榜次数越多</small></span><span class="sl-scale" id="shadeScale"></span></div><div id="world"></div>
 <section class="asteroid-band planet" aria-labelledby="leaderTrajectoryTitle">
   <div class="asteroid-head trajectory-head">
     <h3 id="leaderTrajectoryTitle">榜首性能</h3>
@@ -158,6 +158,12 @@ for(const r of data){
 const maxAppearances=d3.max(running.values()),appearanceSpan=Math.max(1,maxAppearances-1);
 // 线索：同一国家内，按截至当前期的上榜次数逐次加深。
 const shade=(country,id,i)=>d3.interpolateRgb(VORONOI_COLORS[country],'#ffffff')(.46*(1-((appearanceHistory[i].get(cellId(id))||1)-1)/appearanceSpan));
+// 连续灰阶渐变长条：黑=累计次数最多，白=登场 1 次；下方仅标端点与中点，避免分档误读。
+const shadeScale=d3.select('#shadeScale');
+shadeScale.append('span').attr('class','sl-bar').attr('title','颜色越深表示累计上榜次数越多');
+const shadeTicks=d3.range(3).map(k=>({count:1+Math.round(appearanceSpan*(1-k/2)),pos:k*50}));
+shadeScale.append('span').attr('class','sl-ticks').selectAll('b').data(shadeTicks).join('b')
+  .style('left',d=>d.pos+'%').text(d=>d.count);
 const lensRadius=118;
 const mainX=-108,lensX=112,lensY=-12;
 
@@ -592,7 +598,7 @@ return renderNaturalAtlas;
     return (v/scale).toLocaleString('zh-CN',{maximumFractionDigits:digits,useGrouping:false})+
       (scale===1e8?' 亿倍':scale===1e4?' 万倍':' 倍');
   }
-  // 横向只编码相对首期的数量级。整段曲线使用同一个坐标系，跨十倍不重置。
+  // 横向只编码相对首期的数量级，直线前进；整段轨迹同一坐标系，跨十倍不重置。
   const change=d3.select('#flightChange'),note=d3.select('#flightNote');
   const limits=[[.001,'T'],[1,'P'],[1000,'E']].map(([value,unit])=>({
     unit,first:leaders.findIndex(s=>s.rmax>=value)
@@ -621,73 +627,80 @@ return renderNaturalAtlas;
     .attr('r',2.8).attr('stroke','#fffefa').attr('stroke-width',1.2);
   const guide=scene.append('line').attr('stroke','#ad782a').attr('stroke-width',1.2);
   const pin=scene.append('circle').attr('fill','#b98430').attr('r',2.6);
-  // 舷窗中心对准读数。机身与曲线相切，只有加速过程中才拉长尾焰。
-  const rocket=scene.append('g').attr('stroke-linejoin','round').attr('pointer-events','none');
-  const plume=rocket.append('g').attr('transform','translate(-16 0)');
-  plume.append('path').attr('d','M0 -2.6 Q-5 -3.1 -17 0 Q-5 3.1 0 2.6Z').attr('fill','#e49b37');
-  plume.append('path').attr('d','M0 -1.4 Q-3 -1.6 -10 0 Q-3 1.6 0 1.4Z').attr('fill','#ffebae');
+  // 火箭水平朝右；三态火焰：前进大火、后退无火、停留小火。
+  const flamePath=L=>'M0,-2.7 Q'+(-L*.45)+',-3.2 '+(-L)+',0 Q'+(-L*.45)+',3.2 0,2.7Z';
+  const flameCore=L=>'M0,-1.4 Q'+(-L*.35)+',-1.6 '+(-L*.72)+',0 Q'+(-L*.35)+',1.6 0,1.4Z';
+  const rocket=scene.append('g').attr('class','ast-rocket').attr('stroke-linejoin','round').attr('pointer-events','none');
+  const plume=rocket.append('g').attr('transform','translate(-15 0)');
+  const flameOuter=plume.append('path').attr('d',flamePath(6)).attr('fill','#f08a3c');
+  const flameInner=plume.append('path').attr('d',flameCore(6)).attr('fill','#ffe9b8');
   function part(d,fill){return rocket.append('path').attr('d',d).attr('fill',fill);}
-  part('M-5 -3 L-14 -10 H-18 L-15 -3.2 V3.2 L-18 10 H-14 L-5 3Z','#28634f');
-  part('M-16 -3.2 H-12 V3.2 H-16Z','#b9822e');
-  part('M-13 -4 H2 Q10 -4 17 0 Q10 4 2 4 H-13Z','#fffdf6').attr('stroke','#1c5444').attr('stroke-width',1.35);
-  part('M-12 1 Q3 2.5 12 1 Q8 3.4 2 3.4 H-12Z','#cde3d7');
-  part('M7 -4.2 Q12 -3.3 17.6 0 Q12 3.3 7 4.2 Q8 0 7 -4.2Z','#1d5745');
-  part('M-17 0 L-10 -1.4 L-5 0 L-10 1.4Z','#28634f');
-  rocket.append('circle').attr('r',2.9).attr('fill','#1c5345');
-  rocket.append('circle').attr('r',1.45).attr('fill','#a6ddce');
+  part('M-5 -3 L-14 -10 H-18 L-15 -3.2 V3.2 L-18 10 H-14 L-5 3Z','#1d63c9');
+  part('M-16 -3.2 H-12 V3.2 H-16Z','#d98a2b');
+  part('M-13 -4 H2 Q10 -4 17 0 Q10 4 2 4 H-13Z','#ffffff').attr('stroke','#144ea3').attr('stroke-width',1.35);
+  part('M-12 1 Q3 2.5 12 1 Q8 3.4 2 3.4 H-12Z','#d6e6fa');
+  part('M7 -4.2 Q12 -3.3 17.6 0 Q12 3.3 7 4.2 Q8 0 7 -4.2Z','#144ea3');
+  part('M-17 0 L-10 -1.4 L-5 0 L-10 1.4Z','#1d63c9');
+  rocket.append('circle').attr('r',2.9).attr('fill','#144ea3');
+  rocket.append('circle').attr('r',1.45).attr('fill','#a8d0ff');
 
-  let width=0,baseline=0,origin=0,rise=0,left=0,span=0;
-  let index=-1,shown=0,start=0,manual=null,playingMove=false;
+  let flameMode='';
+  function setFlame(mode){
+    if(mode===flameMode)return;
+    flameMode=mode;
+    const L=mode==='burn'?18:mode==='idle'?6:0,op=mode==='off'?0:1,dur=mode==='burn'?160:280;
+    flameOuter.interrupt().transition().duration(dur).ease(d3.easeCubicOut).attr('d',flamePath(L)).attr('opacity',op);
+    flameInner.interrupt().transition().duration(dur).ease(d3.easeCubicOut).attr('d',flameCore(L)).attr('opacity',op);
+  }
+
+  let width=0,baseline=0,lineY=0,left=0,span=0;
+  let index=-1,lastDrawn=-1,shown=0,start=0,manual=null,playingMove=false,moveDir=0,flameTimer=null;
   const x=p=>left+span*p/maxPower;
-  const y=p=>origin-rise*(p/maxPower)**2;
-  const arc=p=>'M'+left+','+origin+' Q'+((left+x(p))/2)+','+origin+' '+x(p)+','+y(p);
-  function render(power,thrust=0){
+  const arc=p=>'M'+left+','+lineY+' H'+x(p);
+  function render(power,jolt=0){
     shown=power;
     if(!width)return;
-    const px=x(power),py=y(power);
-    const angle=Math.atan2(-2*rise*power/maxPower,span)*180/Math.PI;
+    const px=x(power)+jolt,py=lineY;
     const path=arc(power);
     area.attr('d',path+' V'+baseline+' H'+left+'Z');
     trail.attr('d',path);
-    guide.attr('x1',px).attr('x2',px).attr('y1',py+4).attr('y2',baseline);
-    pin.attr('cx',px).attr('cy',baseline);
-    stops.attr('fill',d=>d<=power?'#2c795d':'#bccdc2').attr('opacity',d=>Math.min(1,Math.max(0,(Math.abs(x(d)-px)-19)/5)));
-    labels.style('fill',d=>d<=power?'#285f4c':'#708579');
-    rocket.attr('transform','translate('+px+','+py+') rotate('+angle+')');
-    plume.attr('transform','translate(-16 0) scale('+Math.min(thrust,(px-17)/17)+' 1)')
-      .attr('opacity',Math.min(1,thrust*3));
+    guide.attr('x1',x(power)).attr('x2',x(power)).attr('y1',py+4).attr('y2',baseline);
+    pin.attr('cx',x(power)).attr('cy',baseline);
+    stops.attr('fill',d=>d<=power?'#1d63c9':'#d0ddef').attr('opacity',d=>Math.min(1,Math.max(0,(Math.abs(x(d)-x(power))-19)/5)));
+    labels.style('fill',d=>d<=power?'#144ea3':'#8fa2ba');
+    rocket.attr('transform','translate('+px+','+py+')');
   }
   function layout(w,h){
     if(w<100||h<42)return;
     width=w;left=23;span=w-left*2;baseline=h-21;
-    origin=baseline-15;rise=Math.max(0,origin-12);
+    lineY=Math.max(14,Math.min(baseline-16,Math.round((baseline+12)/2)));
     svg.attr('viewBox','0 0 '+w+' '+h);
     rule.attr('d','M'+left+','+baseline+'h'+span);
     track.attr('d',arc(maxPower));
     marks.attr('transform',i=>'translate('+x(i)+',0)');
-    stems.attr('y1',y).attr('y2',baseline+3);
+    stems.attr('y1',lineY).attr('y2',baseline+3);
     labels.attr('y',baseline+17);
     marks.select('rect').attr('y',baseline);
-    stops.attr('cx',x).attr('cy',y);
+    stops.attr('cx',x).attr('cy',lineY);
     render(shown);
   }
   function freeze(){
-    manual?.stop();manual=null;playingMove=false;
-    if(index>=0)render(powers[index]);
+    manual?.stop();manual=null;playingMove=false;clearTimeout(flameTimer);
+    if(index>=0){render(powers[index]);setFlame('idle');}
   }
   // 以榜单播放进度驱动，运动长度取决于本期真实增幅。停留期不抖动。
   function advance(t){
     const end=powers[index];
     if(t>=1||reduced.matches){freeze();return;}
     const u=Math.max(0,t),distance=end-start;
-    const speed=4*u*(1-u);
-    const thrust=distance>0?Math.min(1.55,Math.sqrt(distance)*2.2)*speed:0;
-    render(start+distance*u*u*(3-2*u),thrust);
+    const jolt=moveDir*(1-u)*(1-u)*-9;
+    render(start+distance*u*u*(3-2*u),jolt);
   }
   function draw(next,playing=false){
     if(next===index)return;
     const first=index<0;
-    index=next;
+    const prev=lastDrawn;
+    index=next;lastDrawn=next;
     const s=leaders[index],color=VORONOI_COLORS[s.country];
     const period=data[index].period.replace(/(....)(..)/,'$1.$2');
     const full=(GEOGRAPHY.names[s.country]||s.country)+' · '+s.name;
@@ -700,12 +713,19 @@ return renderNaturalAtlas;
     const event=limits.find(d=>d.first===index);
     note.text(event?'首次突破 1 '+event.unit+'Flop/s':'');
     svg.attr('aria-label',period+' 榜首 '+full+'，'+value+'，为首期的 '+multiple+'。横向每格为十倍。');
-    manual?.stop();manual=null;start=shown;
-    const diff=Math.abs(powers[index]-start);
-    if(first||reduced.matches||diff<1e-7){freeze();return;}
-    playingMove=playing;
+    const fromPower=prev>=0?powers[prev]:powers[index];
+    const dir=prev<0?0:Math.sign(powers[index]-fromPower);
+    const diff=Math.abs(powers[index]-fromPower);
+    manual?.stop();manual=null;clearTimeout(flameTimer);
+    if(first||reduced.matches||diff<1e-7){
+      render(powers[index]);setFlame('idle');return;
+    }
+    setFlame(dir>0?'burn':'off');
+    flameTimer=setTimeout(()=>setFlame('idle'),dir>0?620:840);
+    playingMove=playing;start=fromPower;moveDir=dir;
     if(!playing){
       const duration=240+Math.min(230,diff*340);
+      render(fromPower,dir*-9);
       manual=d3.timer(ms=>advance(ms/duration));
     }
   }

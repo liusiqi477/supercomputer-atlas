@@ -38,7 +38,7 @@ main{padding:8px clamp(8px,1.2vw,20px)}.mast{margin-bottom:5px;padding-bottom:5p
 .ast-now{font:600 12px "Segoe UI",sans-serif;line-height:18px;color:#315b48;white-space:nowrap;font-variant-numeric:tabular-nums}
 #asteroids{display:block;width:100%;height:66px;min-height:0;flex:1 1 auto}
 .ast-tick{font:600 14px "Segoe UI",Georgia,sans-serif;text-anchor:middle;fill:#4b594b}
-.ast-leap{fill:none;stroke:#d98a45;stroke-width:2.4;stroke-dasharray:5 4;stroke-linecap:round}.ast-mark{fill:#315b48}
+.ast-mark{fill:#315b48}
 @keyframes astBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 .ast-bob{animation:astBob 2.8s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.ast-bob{animation:none}}

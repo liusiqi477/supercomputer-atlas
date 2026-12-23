@@ -88,10 +88,10 @@ let pendingFrame = 0;
 const VENDOR_TOP = 10;
 const formatDate = d3.utcFormat('%Y.%m.%d');
 const axisColors={
-  date:'#685788', rmax:'#a35a30', vendor:'#4c7565', architecture:'#796139', segment:'#88445a'
+  date:'#6d8cb8', rmax:'#1d63c9', vendor:'#2e6fc4', architecture:'#4380cb', segment:'#5489c9'
 };
 const highlight=svg.append('path').attr('class','highlight');
-const rowColor=row=>window.atlasDashboard?.lineColor(row)||'#96a79e';
+const rowColor=row=>window.atlasDashboard?.lineColor(row)||'#9db4d1';
 const timeValue = (row,axis) => axis.key === 'date' ? dateAt[row.edition] : row[axis.key];
 
 function layoutAxis(axis) {
@@ -451,7 +451,7 @@ function chips(){
   }
   d3.select('#chips').selectAll('button').data(items,d=>d.type+'|'+d.key).join('button')
     .text(d=>d.label+' ×').attr('aria-label',d=>'清除 '+d.label)
-    .style('--chip-ink',d=>d.color).style('--chip-bg',d=>d3.interpolateRgb(d.color,'#fffefa')(.88))
+    .style('--chip-ink',d=>d.color).style('--chip-bg',d=>d3.interpolateRgb(d.color,'#ffffff')(.88))
     .on('click',(_,d)=>d.remove());
 }
 
@@ -490,7 +490,7 @@ function drawPies(){
     });
     const slices=d3.pie().sort(null).value(k=>counts.get(k)||0)(keys);
     const fig=d3.select(this);
-    const tint=d3.interpolateLab(axisColors[a.key],'#fffefa');
+    const tint=d3.interpolateLab(axisColors[a.key],'#ffffff');
     const rows=slices.filter(d=>d.value>0).sort((a,b)=>b.value-a.value).map(d=>({
       label:d.data,count:AtlasTip.number(d.value)+' 条',color:tint(d.index*.145),
       percent:AtlasTip.pct(d.value,selectedRows.length)
@@ -500,6 +500,6 @@ function drawPies(){
     AtlasTip.bind(this,'pie-'+a.key,()=>this.cardData);
     const g=fig.select('svg');g.selectAll('circle').data([0]).join('circle').attr('r',16).attr('fill',tint(.88));
     g.selectAll('path').data(slices).join('path').attr('d',d3.arc().innerRadius(9.5).outerRadius(16))
-      .attr('fill',d=>tint(d.index*.145)).attr('stroke','#fffdfa').attr('stroke-width',.45);
+      .attr('fill',d=>tint(d.index*.145)).attr('stroke','#ffffff').attr('stroke-width',.45);
   });
 }

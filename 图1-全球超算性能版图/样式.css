@@ -37,3 +37,13 @@
 #flightRatio,#astNow{font-family:var(--sans);font-variant-numeric:tabular-nums}
 #flightRatio{color:var(--accent)}
 .world-card .asteroid-band{background:var(--surface);padding:6px 12px 8px}
+
+.shade-legend{display:flex;align-items:center;gap:14px;height:40px;padding:2px 10px 3px;flex:none;font:12px/1.35 var(--sans);color:var(--secondary)}
+.shade-legend .sl-label{display:flex;flex-direction:column;line-height:1.3;white-space:nowrap;font-weight:600;color:var(--ink)}
+.shade-legend .sl-label small{font-size:11px;font-weight:400;color:var(--muted)}
+.shade-legend .sl-scale{display:flex;flex-direction:column;gap:4px;width:190px;flex:none}
+.shade-legend .sl-bar{display:block;height:11px;border-radius:2px;border:1px solid rgba(16,42,78,.16);background:linear-gradient(90deg,#262626 0%,#eaeaea 100%)}
+.shade-legend .sl-ticks{position:relative;display:block;height:14px}
+.shade-legend .sl-ticks b{position:absolute;top:0;transform:translateX(-50%);font:500 11px/1.2 var(--sans);color:var(--secondary);font-variant-numeric:tabular-nums}
+.shade-legend .sl-ticks b:first-child{transform:none}
+.shade-legend .sl-ticks b:last-child{transform:translateX(-100%)}

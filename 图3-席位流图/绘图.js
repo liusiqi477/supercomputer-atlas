@@ -19,7 +19,7 @@ function connectSeatFlow(pickPeriod){
   const individual=new Set(countries.filter(key=>key!=='Other'));
   const groupKey=row=>individual.has(row.country)?row.country:'Other';
   const groupName=key=>key==='Other'?'其他':countryName(key);
-  const groupColor=key=>key==='Other'?'#cbcfc7':VORONOI_COLORS[key];
+  const groupColor=key=>key==='Other'?'#c9d7e8':VORONOI_COLORS[key];
   const summarize=rows=>d3.rollup(rows,items=>items.length,groupKey);
   const totals=releases.map(summarize);
   const svg=d3.select('#area-chart');
@@ -34,8 +34,8 @@ function connectSeatFlow(pickPeriod){
 
   const bands=svg.append('g').selectAll('path').data(layers).join('path')
     .attr('class','seat-band')
-    .attr('fill',d=>d3.interpolateRgb(groupColor(d.key),'#fffefa')(.8))
-    .attr('stroke','#fffdfa').attr('stroke-width',.65);
+    .attr('fill',d=>d3.interpolateRgb(groupColor(d.key),'#ffffff')(.8))
+    .attr('stroke','#ffffff').attr('stroke-width',.65);
   const dateClip=svg.append('defs').append('clipPath').attr('id','seat-date-window')
     .append('rect').attr('y',17);
   const matching=svg.append('g').attr('clip-path','url(#seat-date-window)')
@@ -43,14 +43,14 @@ function connectSeatFlow(pickPeriod){
     .attr('class','seat-matches').attr('fill',d=>groupColor(d.key));
   const levels=[0,100,200,300,400,500];
   const rules=svg.append('g').selectAll('line').data(levels).join('line')
-    .attr('x1',47).attr('x2',930).attr('stroke','#fffdfa').attr('stroke-opacity',.43);
+    .attr('x1',47).attr('x2',930).attr('stroke','#ffffff').attr('stroke-opacity',.43);
   const labels=svg.append('g').selectAll('text').data(levels).join('text')
     .attr('class','seat-axis').attr('x',39).attr('text-anchor','end').text(d=>d);
   const years=svg.append('g').selectAll('text')
     .data([1993,2000,2005,2010,2015,2020,+dates.at(-1).slice(0,4)]).join('text')
     .attr('class','seat-axis').attr('x',year=>x(dates.findIndex(date=>date.startsWith(String(year)))))
     .attr('text-anchor','middle').text(d=>d);
-  const guide=svg.append('line').attr('y1',17).attr('stroke','#253e34').attr('stroke-width',1.5)
+  const guide=svg.append('line').attr('y1',17).attr('stroke','#1d63c9').attr('stroke-width',1.5)
     .attr('stroke-dasharray','4 3').attr('pointer-events','none').attr('display','none');
   const cursor=svg.append('rect').attr('x',47).attr('y',17)
     .attr('width',883).attr('fill','transparent').attr('class','seat-cursor');

@@ -163,6 +163,27 @@ path.country-border{stroke:#aab2a7!important;stroke-opacity:.95}
 .sidebar .result{padding:6px 1px;gap:2px 5px;background:transparent;font-size:12px;overflow-wrap:anywhere}
 .sidebar .detail{box-shadow:none;background:var(--soft);border-left:2px solid var(--green);overflow-wrap:anywhere}
 .sidebar :focus-visible{outline:2px solid var(--green);outline-offset:-1px}
+
+/* 冷白科技蓝 · Arctic Lab —— 左侧筛选栏（shadow DOM 内独立覆盖） */
+:host{--ink:#162a41;--green:#1d63c9;--muted:#5c718c;--line:#dae4f0;--paper:#f4f7fb;--soft:#eef4fc;--accent:#1d63c9}
+body{background:#f4f7fb}
+.sidebar .side-section h3,.sidebar .section-head h3,.sidebar details summary{color:#0f2238}
+.sidebar .text-button,.sidebar .list-actions button,.sidebar #countrySort{color:var(--green)}
+.sidebar input[type=search],.sidebar select,.sidebar input[type=checkbox]{accent-color:var(--green)}
+#countryChecks input[type=checkbox]{accent-color:var(--green)}
+.sidebar #countries{background:#ffffff;border-color:var(--line);border-radius:5px}
+.sidebar .country-row{background:#ffffff;border-color:#e9f0f9}
+.sidebar .country-row:hover{background:#eef4fc}
+.sidebar .country-row label{color:var(--ink)}
+.sidebar .country-row .bar{opacity:.62}
+.sidebar .result:hover,.sidebar .result[aria-pressed=true]{background:#eef4fc}
+.sidebar .detail{background:#f1f6fd;border-left-color:var(--green)}
+.sidebar :focus-visible{outline:2px solid var(--green);outline-offset:-1px}
+a{color:var(--green)}
+.mark-label{fill:#0f2238;stroke:#f4f7fb;stroke-width:1.7px}
+.edge-label{fill:#162a41;stroke:#f4f7fb}
+path.system{stroke:#ffffff!important;stroke-opacity:.78}
+path.country-border{stroke:#9fb4cf!important;stroke-opacity:.9}
 </style><aside class="sidebar" aria-label="筛选与设置">
 <button type="button" id="sideToggle" aria-expanded="false" aria-controls="sideBody">筛选与设置 <span aria-hidden="true">▾</span></button>
 <div id="sideBody">

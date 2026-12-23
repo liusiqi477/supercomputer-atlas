@@ -100,3 +100,140 @@ html[data-preview="2"] .right .parallel-scroll,html[data-preview="2"] .right .pa
 html[data-preview="2"] .right>.panel:first-child{justify-content:center;padding:0}
 html[data-preview="2"] .right .filter-well{top:calc(50% - 222px)}
 html[data-preview="3"] .seat-flow{border:0;padding-top:0}
+
+/* ============================================================
+   冷白科技蓝 · Arctic Lab 主题
+   只覆盖外壳、中性色与交互强调色；国家基准色作为数据编码完全保留
+   ============================================================ */
+:root{
+  --page:#f4f7fb;--surface:#ffffff;--line:#dae4f0;--rule:#dce5f1;--divider:#c8d7ea;
+  --ink:#162a41;--heading:#0f2238;--secondary:#5c718c;--muted:#7b8fa8;
+  --accent:#1d63c9;--accent-deep:#144ea3;--clay:#d96b34;--gold:#d98a2b;
+  --soft:#eef4fc;--sans:"Segoe UI","Microsoft YaHei",sans-serif;
+  --display:Georgia,"Songti SC",SimSun,serif;
+}
+html,body{background:var(--page)!important;color:var(--ink)}
+main{background:var(--page)}
+.mast{border-bottom-color:var(--divider)}
+.mast h1{color:var(--heading);letter-spacing:.06em}
+.mast .range{color:var(--clay)}
+.mast .mast-source,.mast-source a{color:var(--secondary)}
+.mast-source a:hover{color:var(--accent)}
+.world-card,.right>.panel,.global-time,.panel,.tip,#countries,.rank-options,.detail,.tail-panel,
+.chart-help [role=tooltip],.atlas-tip{
+  background:var(--surface);border-color:var(--line);color:var(--ink);
+  box-shadow:0 1px 3px rgba(16,42,78,.05)
+}
+.world-card{background:transparent;border:0;box-shadow:none}
+.right>.panel,.global-time{background:transparent;border:0;box-shadow:none}
+.global-time{border-top:1px solid var(--divider);background:var(--surface);color:var(--heading)}
+.world-title h2,.workspace .panel h2,.right .section-head h3,.trajectory-head h3,
+.asteroid-head h3,.section-head h3{color:var(--heading)}
+.world-title span,#count,#seat-reading,.chart-help [role=tooltip],.atlas-tip,
+#flightGain small,#flightUnit,#flightNote{color:var(--secondary)}
+.chart-help [role=tooltip] b{color:var(--accent)}
+.chart-help button{color:var(--accent);border-color:#a8c2e4}
+.chart-help button:is(:hover,:focus-visible){background:var(--accent);color:#fff}
+.atlas-tip{background:rgba(255,255,255,.96);border-color:var(--line);box-shadow:0 3px 12px rgba(16,42,78,.12)}
+.at-title,.at-value{color:var(--heading)}
+.at-side{color:var(--accent)}
+.at-sub{color:var(--secondary)}
+
+/* 图一：马赛克描边与标签让位 */
+#world .system{stroke:#ffffff!important;stroke-opacity:.78}
+#world .system.muted-cell{stroke:#e6edf7!important;stroke-opacity:1}
+#world path.country-border{stroke:#9fb4cf!important;stroke-opacity:.9}
+#world .system-outline{stroke:#243b56}
+#world .selected-border{stroke:#fff}
+#world .mark-label{fill:var(--heading);stroke:var(--page)!important;stroke-width:1.7px}
+#world .edge-label{fill:var(--heading);stroke:var(--page)!important;stroke-width:1.5px}
+#world .leader{stroke:#7e97b5}
+#world .heading{background:var(--soft);color:var(--heading)}
+#world .heading small{color:var(--secondary)}
+
+/* 火箭轨迹：科技蓝主轨迹、能量橙火焰与读数 */
+.world-card .asteroid-band{background:transparent;border:0;box-shadow:none}
+.trajectory-head h3{color:var(--heading)}
+#flightName,#astNow{color:var(--ink)}
+#flightGain,#flightRatio,#flightChange{color:var(--accent)}
+#flightGain small,#flightUnit{color:var(--secondary)}
+#flightNote{color:var(--clay)}
+#flightChange::before{border-color:var(--line)}
+#asteroids #flight-wash stop{stop-color:#1d63c9}
+#asteroids stop[stop-color="#368364"]{stop-color:#1d63c9}
+#asteroids path[stroke="#2c795d"]{stroke:#1d63c9}
+#asteroids path[stroke="#d3ded6"]{stroke:#c3d2e6}
+#asteroids line[stroke="#dce6df"]{stroke:#d8e3f1}
+#asteroids path[stroke="#a8bdb0"]{stroke:#9db4d1}
+#asteroids circle[stroke="#fffefa"]{stroke:#ffffff}
+#asteroids line[stroke="#ad782a"]{stroke:var(--clay)}
+#asteroids circle[fill="#b98430"]{fill:var(--clay)}
+#asteroids path[fill="#e49b37"]{fill:#f08a3c}
+#asteroids path[fill="#ffebae"]{fill:#ffe9b8}
+#asteroids path[fill="#28634f"]{fill:#1d63c9}
+#asteroids path[fill="#b9822e"]{fill:#d98a2b}
+#asteroids path[fill="#fffdf6"]{fill:#ffffff;stroke:#144ea3}
+#asteroids path[stroke="#1c5444"]{stroke:#144ea3}
+#asteroids path[fill="#cde3d7"]{fill:#d6e6fa}
+#asteroids path[fill="#1d5745"]{fill:#144ea3}
+#asteroids circle[fill="#1c5345"]{fill:#144ea3}
+#asteroids circle[fill="#a6ddce"]{fill:#a8d0ff}
+#asteroids circle[fill="#2c795d"]{fill:#1d63c9}
+#asteroids circle[fill="#bccdc2"]{fill:#d0ddef}
+#asteroids text[style*="fill: #285f4c"]{fill:#144ea3!important}
+#asteroids text[style*="fill: #708579"]{fill:#8fa2ba!important}
+
+/* 图二：平行坐标五轴与长尾折叠面板 */
+#parallel .scale text,#parallel [data-axis] .category .cat-label{
+  font:12.5px var(--sans);fill:var(--ink);stroke:var(--page);stroke-width:3.2px
+}
+#parallel [data-axis] .axis-title{font:600 14px var(--sans);fill:var(--heading)}
+#parallel .axis-track{fill:#e8eff9;stroke:#b5c8e1;stroke-width:.7}
+#parallel .scale line{stroke:#8ea6c4;opacity:.4}
+#parallel .block{fill:var(--axis-ink);fill-opacity:.24;stroke:var(--page);stroke-width:1.25}
+#parallel .category:is(:hover,:focus-visible) .block{fill-opacity:.62}
+#parallel .category.picked .block{fill:var(--axis-ink);fill-opacity:.94;stroke:var(--page)}
+#parallel [data-axis] .category.picked .cat-label{fill:var(--axis-ink);font-weight:700}
+#parallel .anchor-band{fill:var(--clay);stroke:#b85524}
+#parallel .brush .selection{fill:var(--accent);fill-opacity:.22;stroke:none}
+#parallel .brush .handle{fill:var(--accent)}
+#parallel .highlight{stroke-width:3}
+.right .filter-well #chips button{
+  font-size:12px;line-height:18px;border-radius:4px;padding:1px 6px;
+  border-width:0 0 0 3px;border-color:var(--chip-ink);color:var(--ink);background:var(--chip-bg)
+}
+.tail-panel{
+  position:fixed;z-index:60;width:234px;max-height:320px;overflow:auto;padding:10px 12px;
+  background:#ffffff;color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  box-shadow:0 8px 26px rgba(16,42,78,.16)
+}
+.tail-panel b{color:var(--heading)}
+.tail-panel .tail-list button{background:#f1f5fb;color:var(--ink)}
+.tail-panel .tail-list button:hover{background:#e3ecfa}
+.tail-panel .tail-list button.on{background:#dce9ff;color:var(--accent-deep);font-weight:600}
+.tail-panel .tail-close{color:var(--secondary)}
+.tail-panel .tail-close:hover{color:var(--heading)}
+
+/* 图三：席位流图 */
+.seat-flow .section-head{color:var(--heading)}
+.seat-key span{color:var(--secondary)}
+.seat-axis{fill:var(--secondary)}
+.right .seat-key i{box-shadow:0 0 0 1px rgba(16,42,78,.08)}
+
+/* 底部时间轴与里程碑 */
+#editionText{color:var(--heading)}
+.edition-picker::after{border-color:#8ea6c4}
+.time-line{background:linear-gradient(90deg,var(--accent) var(--progress),#d0deee var(--progress))}
+#yearTicks span{background:#c3d3e7}
+#yearTicks .major{background:#9ab2d0}
+#yearTicks b{color:var(--secondary)}
+#time::-webkit-slider-thumb{background:var(--accent);border-color:#ffffff;box-shadow:0 0 0 1px var(--accent)}
+#time::-moz-range-thumb{background:var(--accent);border-color:#ffffff;box-shadow:0 0 0 1px var(--accent)}
+.time-controls #play{color:#fff;background:var(--accent)}
+.time-controls #play:hover{background:var(--accent-deep)}
+.time-controls button:hover:not(:disabled){background:var(--soft)}
+#playRate{border-color:var(--line);color:var(--ink)}
+#milestones button{color:var(--secondary)}
+#milestones button::before,#milestones button::after{background:var(--clay)}
+#milestones button:hover,#milestones button[aria-current]{color:var(--clay)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

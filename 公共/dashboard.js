@@ -30,8 +30,8 @@ function lineColor(row){
 const periodDuration=650;
 let playhead=view.current;
 function stopPlayback(){
-  view.timer?.stop();view.timer=null;
-  window.leaderFlight.freeze();setPlaying(false);
+  if(view.timer){view.timer.stop();view.timer=null;window.leaderFlight.freeze();}
+  setPlaying(false);
 }
 function setPeriod(index){
   view.current=Math.max(0,Math.min(dates.length-1,index));
