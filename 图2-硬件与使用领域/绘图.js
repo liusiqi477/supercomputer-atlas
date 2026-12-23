@@ -1,6 +1,6 @@
 'use strict';
 // 本图的页面结构与绘图逻辑。总览与单图预览共用此文件。
-document.getElementById('slot-2').insertAdjacentHTML('beforebegin', `<section class="panel"><div class="section-head"><h2>硬件与使用领域<span class="chart-help"><button type="button" aria-label="硬件与使用领域的编码与操作说明" aria-describedby="parallelGuide">i</button><span id="parallelGuide" role="tooltip"><b>连线</b>每条代表一次上榜，颜色与图一一致。性能轴为对数刻度。<br><b>圆环</b>显示筛选后各类别的记录占比。<br><b>操作</b>拖选年份或性能，点击类别筛选。拖动轴标题换序，点击连线定位单机。</span></span></h2></div><div id="pies" aria-label="四个维度的筛选记录构成"></div><div class="filter-well"><div id="chips" aria-label="已选条件"></div></div><div class="parallel-scroll"><div class="parallel-stage"><canvas id="lineCanvas"></canvas><svg id="parallel" role="group" aria-label="五轴平行坐标"></svg></div></div><span id="selectionReading" hidden></span></section>`);
+document.getElementById('slot-2').insertAdjacentHTML('beforebegin', `<section class="panel"><div class="section-head"><h2>硬件与使用领域<span class="chart-help"><button type="button" aria-label="硬件与使用领域的编码与操作说明" aria-describedby="parallelGuide">i</button><span id="parallelGuide" role="tooltip"><b>连线</b>每条代表一次上榜，原色区分国家或地区。分类内按国家分组排列，性能轴为对数刻度。<br><b>圆环</b>显示筛选后各类别的记录占比。<br><b>操作</b>拖选年份或性能，点击类别筛选。拖动轴标题换序，点击连线定位单机。</span></span></h2></div><div id="pies" aria-label="四个维度的筛选记录构成"></div><div class="filter-well"><div id="chips" aria-label="已选条件"></div></div><div class="parallel-scroll"><div class="parallel-stage"><canvas id="lineCanvas"></canvas><svg id="parallel" role="group" aria-label="五轴平行坐标"></svg></div></div><span id="selectionReading" hidden></span></section>`);
 
 const sideRoot = document.getElementById('filterHost')?.shadowRoot;
 const $ = id => document.getElementById(id) || sideRoot?.getElementById(id);
@@ -90,7 +90,7 @@ const formatDate = d3.utcFormat('%Y.%m.%d');
 const axisColors={
   date:'#6d8cb8', rmax:'#1d63c9', vendor:'#2e6fc4', architecture:'#4380cb', segment:'#5489c9'
 };
-const highlight=svg.append('path').attr('class','highlight');
+const highlight=svg.append('path').attr('class','highlight').style('stroke-width',2.2);
 const rowColor=row=>window.atlasDashboard?.lineColor(row)||'#9db4d1';
 const timeValue = (row,axis) => axis.key === 'date' ? dateAt[row.edition] : row[axis.key];
 
@@ -286,7 +286,7 @@ document.addEventListener('keydown',event=>{
 function toggleCategory(axis,value) {
   if (axis.selected.has(value)) axis.selected.delete(value);
   else axis.selected.add(value);
-  refresh();
+  refresh(true);
 }
 function axisCard(event,title,value){
   AtlasTip.show(event,'axis-value-'+title+value,()=>({title:value}));
@@ -295,21 +295,48 @@ axes.forEach(layoutAxis);
 for (const row of allRows) {
   row.y = axes.map(a=>a.scale ? a.scale(timeValue(row,a)) : a.centers.get(a.displayKey(row[a.key])));
 }
-axes.forEach((axis,index)=>{
-  axis.slot=index;
-  if(!integrated||axis.scale)return;
-  // Lines of one category converge into a narrow bundle at the block center.
-  const groups=d3.group(allRows,row=>axis.displayKey(row[axis.key]));
-  for(const cat of axis.categories){
-    const rows=groups.get(cat.value)||[];
-    rows.sort((a,b)=>d3.ascending(a.country,b.country)||d3.ascending(a.id,b.id)||a.edition-b.edition||a.rank-b.rank);
-    const spread=Math.min(cat.h*.35,6);
-    rows.forEach((row,i)=>{
-      row.y[index]=cat.y+cat.h/2+(rows.length>1?(i/(rows.length-1)-.5)*spread:0);
+// 国家按全部榜单里的上榜频次固定排序。分类内的空间按本次命中记录重新分配。
+const countryOrder=new Map(d3.rollups(allRows,rs=>rs.length,r=>r.country)
+  .sort((a,b)=>b[1]-a[1]||d3.ascending(a[0],b[0])).map(([c],i)=>[c,i]));
+axes.forEach((axis,index)=>{axis.slot=index;});
+let spreadTimer=null;
+function arrangeLines(animate=false){
+  if(!integrated||!window.atlasDashboard)return;
+  spreadTimer?.stop();spreadTimer=null;
+  const moving=[];
+  const tween=animate && selectedRows.length<=1500 &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(const [i,axis] of order.entries()){
+    if(axis.scale)continue;
+    const groups=d3.group(selectedRows,r=>axis.displayKey(r[axis.key]));
+    const prev=order[i-1],next=order[i+1];
+    // 同一国家内尽量沿用相邻轴的顺序。右侧尚未布局，用类别中心避免上次筛选影响本次排列。
+    const nextY=!next?()=>0:next.scale?r=>r.y[next.slot]:r=>next.centers.get(next.displayKey(r[next.key]));
+    for(const cat of axis.categories){
+      const rows=groups.get(cat.value);
+      if(!rows)continue;
+      rows.sort((a,b)=>countryOrder.get(a.country)-countryOrder.get(b.country)
+        ||(prev && a.y[prev.slot]-b.y[prev.slot])||nextY(a)-nextY(b)
+        ||a.edition-b.edition||a.rank-b.rank);
+      const span=cat.h*.88;
+      rows.forEach((row,j)=>{
+        const y=cat.y+cat.h/2+((j+.5)/rows.length-.5)*span;
+        if(tween && Math.abs(y-row.y[axis.slot])>.1) moving.push([row,axis.slot,row.y[axis.slot],y]);
+        row.y[axis.slot]=y;
+      });
+    }
+  }
+  if(moving.length){
+    // 绘图、高亮、鼠标命中始终读取同一组坐标。
+    const move=t=>{for(const [row,slot,y0,y1] of moving)row.y[slot]=y0+(y1-y0)*t;};
+    move(0);
+    spreadTimer=d3.timer(ms=>{
+      const t=Math.min(1,ms/160);
+      move(d3.easeCubicOut(t));paint();emphasize();
+      if(t===1){spreadTimer.stop();spreadTimer=null;}
     });
   }
-});
-
+}
 function layout() {
   width=$('lineCanvas').parentElement.clientWidth;
   svg.attr('viewBox','0 0 '+width+' '+height).attr('preserveAspectRatio','none');
@@ -320,19 +347,19 @@ function layout() {
     a.x=52+i*(width-104)/(order.length-1);
     a.group.attr('transform','translate('+a.x+',0)');
   });
-  paint(); emphasize();
+  arrangeLines();paint();emphasize();
   window.atlasDashboard?.orderPies();
 }
 function paint() {
   ctx.clearRect(0,0,width,height);
   const n=selectedRows.length||1;
-  const baseWidth=n>600?.62:n>150?.85:1.15;
-  const baseAlpha=Math.min(.55,Math.max(.035,3/Math.sqrt(n)));
+  const baseWidth=n<=500?1.2+.4*Math.min(1,(500-n)/400):Math.max(.85,1.2*(500/n)**.18);
+  const baseAlpha=Math.min(.75,Math.max(.055,.4*(500/n)**.68));
   for (const row of selectedRows) {
     const hit=hoverCategory && hoverCategory.axis.displayKey(row[hoverCategory.axis.key])===hoverCategory.value;
     const muted=hoverCategory && !hit;
     ctx.strokeStyle=integrated?rowColor(row):'steelblue';
-    ctx.lineWidth=muted?baseWidth*.8:hit?baseWidth+.55:baseWidth;
+    ctx.lineWidth=muted?baseWidth*.8:hit?baseWidth+.4:baseWidth;
     ctx.globalAlpha=muted?baseAlpha*.12:hit?Math.min(.95,baseAlpha+.45):baseAlpha;
     ctx.beginPath();
     for(let i=1;i<order.length;i++){
@@ -357,7 +384,7 @@ function describe(axis) {
   if(axis.key==='date') return axis.range.map(formatDate).join(' 至 ');
   return '名次 '+Math.ceil(axis.range[0])+'–'+Math.floor(axis.range[1]);
 }
-function refresh() {
+function refresh(animate=false) {
   clearLine(); if(!integrated)pinnedKey=null; visibleLimit=200;
   selectedRows=allRows.filter(row=>(!window.atlasDashboard || window.atlasDashboard.accept(row)) && axes.every(a=>{
     if(a.range){const value=timeValue(row,a);return value>=a.range[0] && value<=a.range[1];}
@@ -375,7 +402,7 @@ function refresh() {
   }
   $('selectionReading').textContent=axes.map(describe).filter(Boolean).join(' · ');
   if($('tableCount'))$('tableCount').textContent=selectedRows.length.toLocaleString()+' 条';
-  paint();drawTable();
+  arrangeLines(animate);paint();emphasize();drawTable();
   window.atlasDashboard?.update();
 }
 function nearest(event){

@@ -1,6 +1,6 @@
 'use strict';
 // 本图的页面结构与绘图逻辑。总览与单图预览共用此文件。
-document.getElementById('slot-1').insertAdjacentHTML('beforebegin', `<section class="world-card"><div class="world-title"><h2>全球超算性能版图<span class="chart-help"><button type="button" aria-label="性能版图的编码与操作说明" aria-describedby="mapGuide">i</button><span id="mapGuide" role="tooltip"><b>面积</b>表示实测性能占全榜的比例。<br><b>颜色</b>区分国家或地区。每格一台，同一国家内颜色越深代表累计上榜次数越多。悬停单机可在色标上查看次数，金边标出榜首。<br><b>联动</b>点击单机，在图二定位。<br><b>火箭</b>横向位置表示相对首期榜首的性能倍数，每向右一格增长至十倍。</span></span></h2><span id="count"></span></div><div class="shade-legend" aria-label="累计上榜次数颜色深浅比例尺"><span class="sl-label">累计上榜次数<small>同一国家内，越深越多</small></span><span class="sl-scale" id="shadeScale"></span><span class="sl-sample" id="shadeSample"></span></div><div id="world"></div>
+document.getElementById('slot-1').insertAdjacentHTML('beforebegin', `<section class="world-card"><div class="world-title"><h2>全球超算性能版图<span class="chart-help"><button type="button" aria-label="性能版图的编码与操作说明" aria-describedby="mapGuide">i</button><span id="mapGuide" role="tooltip"><b>面积</b>表示实测性能占全榜的比例。<br><b>颜色</b>区分国家或地区。每格一台，同一国家内颜色越深代表累计上榜次数越多。悬停单机可在色标上查看次数，金边标出榜首。<br><b>联动</b>点击单机，在图二定位。<br><b>火箭</b>横向位置表示相对首期榜首的性能倍数，每向右一格增长至十倍。</span></span></h2><span id="count"></span></div><div class="shade-legend" aria-label="累计上榜次数颜色深浅比例尺"><span class="sl-label">累计上榜次数</span><span class="sl-scale" id="shadeScale"></span><span class="sl-sample" id="shadeSample"></span></div><div id="world"></div>
 <section class="asteroid-band planet" aria-labelledby="leaderTrajectoryTitle">
   <div class="asteroid-head trajectory-head">
     <h3 id="leaderTrajectoryTitle">榜首性能</h3>
@@ -155,16 +155,23 @@ for(const r of data){
   for(const s of r.systems)running.set(systemKey(s),(running.get(systemKey(s))||0)+1);
   appearanceHistory.push(new Map(running));
 }
-const maxAppearances=d3.max(running.values()),appearanceSpan=Math.max(1,maxAppearances-1);
-// 线索：同一国家内，按截至当前期的上榜次数逐次加深。
-const shadeAt=(country,count)=>d3.interpolateRgb(VORONOI_COLORS[country],'#ffffff')(.46*(1-(count-1)/appearanceSpan));
+const maxAppearances=d3.max(running.values());
+// 单机、刻度和指针共用同一对数尺度。中点保留国家原色，首期与左侧排行一致。
+const shadePosition=d3.scaleLog().domain([1,Math.max(2,maxAppearances)]).clamp(true);
+const shadeRamps=new Map(Object.entries(VORONOI_COLORS).map(([country,base])=>{
+  const light=d3.interpolateRgb(base,'#ffffff')(.30);
+  const dark=d3.interpolateRgb(base,'#000000')(.26);
+  return [country,d3.scaleLinear().domain([0,.5,1]).range([light,base,dark])];
+}));
+const shadeAt=(country,count)=>shadeRamps.get(country)(shadePosition(count));
 const appearances=(s,i)=>appearanceHistory[i].get(systemKey(s))||1;
 const shade=(country,id,i)=>shadeAt(country,appearanceHistory[i].get(cellId(id))||1);
 const shadeScale=d3.select('#shadeScale');
 const shadeBar=shadeScale.append('span').attr('class','sl-bar');
 const shadePoint=shadeBar.append('span').attr('class','sl-point');
 const shadeSample=d3.select('#shadeSample');
-const shadeTicks=[1,1+Math.round(appearanceSpan/2),maxAppearances].map(count=>({count,pos:100*(count-1)/appearanceSpan}));
+const shadeTicks=[1,2,3,5,10,15].filter(n=>n<maxAppearances/1.25).concat(maxAppearances)
+  .map(count=>({count,pos:100*shadePosition(count)}));
 shadeScale.append('span').attr('class','sl-ticks').selectAll('b').data(shadeTicks).join('b')
   .style('left',d=>d.pos+'%').text(d=>d.count);
 const lensRadius=118;
@@ -184,8 +191,9 @@ function highlight(){
   const machine=hoverRank?rows[hoverRank-1]:hover?null:rank?rows[rank-1]:null;
   const country=machine?.country||hover||rows.find(activeSystem)?.country||rows[0].country;
   const count=machine?appearances(machine,current):null;
-  shadeBar.style('background','linear-gradient(90deg,'+shadeAt(country,1)+','+shadeAt(country,maxAppearances)+')');
-  shadePoint.style('display',count?'block':'none').style('left',count?100*(count-1)/appearanceSpan+'%':null);
+  const ramp=shadeRamps.get(country);
+  shadeBar.style('background','linear-gradient(90deg,'+ramp(0)+','+ramp(.5)+' 50%,'+ramp(1)+')');
+  shadePoint.style('display',count?'block':'none').style('left',count?100*shadePosition(count)+'%':null);
   shadeSample.text(name(country)+(count?' · '+count+' 次':' 示例'));
   for(const f of [panel.trueView,panel.zoomView]){
     f.outline.attr('d',sys?pathOf(sys):null);
@@ -587,7 +595,7 @@ renderNaturalAtlas.hoverFromLine=rank=>{
   if(hoverRank===rank)return;
   hoverRank=rank;highlight();
 };
-renderNaturalAtlas.systemColor=row=>shade(row.country,row.id,row.edition);
+renderNaturalAtlas.systemColor=row=>VORONOI_COLORS[row.country];
 return renderNaturalAtlas;
 }
 

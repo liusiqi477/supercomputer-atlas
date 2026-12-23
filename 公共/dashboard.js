@@ -157,6 +157,9 @@ $('sideToggle').onclick=()=>{
 };
 $('countries').onscroll=()=>{$('countryChecks').scrollTop=$('countries').scrollTop;};
 let hits=new Set(), periodAvailable=true;
+// 排行条取图一累计上榜 1 次的色阶，所有国家勾选框共用主题色。
+const firstAppearanceColors=new Map(countryKeys.map(c=>
+  [c,d3.interpolateRgb(VORONOI_COLORS[c],'#ffffff')(.30)]));
 function countryList(){
   const term=$('countryQuery').value.trim().toLowerCase();
   const periodRows=periodAvailable ? releases[view.current].filter(r=>axes.every(a=>{
@@ -204,7 +207,7 @@ function countryList(){
     });
   }).on('pointerleave.tip',AtlasTip.hide);
   rows.select('.bar').style('width',d=>100*d[metric]/max+'%')
-    .style('background',d=>d3.interpolateRgb(VORONOI_COLORS[d.country],'#ffffff')(.65));
+    .style('background',d=>firstAppearanceColors.get(d.country));
   boxes.select('input').property('checked',d=>view.countries.has(d.country));
   rows.select('label').each(function(d){
     const label=d3.select(this);
