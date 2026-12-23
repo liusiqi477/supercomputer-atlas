@@ -1,6 +1,6 @@
 'use strict';
 // 本图的页面结构与绘图逻辑。总览与单图预览共用此文件。
-document.getElementById('slot-1').insertAdjacentHTML('beforebegin', `<section class="world-card"><div class="world-title"><h2>全球超算性能版图<span class="chart-help"><button type="button" aria-label="性能版图的编码与操作说明" aria-describedby="mapGuide">i</button><span id="mapGuide" role="tooltip"><b>面积</b>表示实测性能占全榜的比例。<br><b>颜色</b>区分国家或地区。每格一台，颜色越深表示上榜次数越多，金边标出榜首。<br><b>联动</b>点击单机，在图二定位。<br><b>火箭</b>横向位置表示相对首期榜首的性能倍数，每向右一格增长至十倍。</span></span></h2><span id="count"></span></div><div class="shade-legend" aria-label="累计上榜次数颜色深浅比例尺"><span class="sl-label">颜色越深<small>累计上榜次数越多</small></span><span class="sl-scale" id="shadeScale"></span></div><div id="world"></div>
+document.getElementById('slot-1').insertAdjacentHTML('beforebegin', `<section class="world-card"><div class="world-title"><h2>全球超算性能版图<span class="chart-help"><button type="button" aria-label="性能版图的编码与操作说明" aria-describedby="mapGuide">i</button><span id="mapGuide" role="tooltip"><b>面积</b>表示实测性能占全榜的比例。<br><b>颜色</b>区分国家或地区。每格一台，同一国家内颜色越深代表累计上榜次数越多。悬停单机可在色标上查看次数，金边标出榜首。<br><b>联动</b>点击单机，在图二定位。<br><b>火箭</b>横向位置表示相对首期榜首的性能倍数，每向右一格增长至十倍。</span></span></h2><span id="count"></span></div><div class="shade-legend" aria-label="累计上榜次数颜色深浅比例尺"><span class="sl-label">累计上榜次数<small>同一国家内，越深越多</small></span><span class="sl-scale" id="shadeScale"></span><span class="sl-sample" id="shadeSample"></span></div><div id="world"></div>
 <section class="asteroid-band planet" aria-labelledby="leaderTrajectoryTitle">
   <div class="asteroid-head trajectory-head">
     <h3 id="leaderTrajectoryTitle">榜首性能</h3>
@@ -157,11 +157,14 @@ for(const r of data){
 }
 const maxAppearances=d3.max(running.values()),appearanceSpan=Math.max(1,maxAppearances-1);
 // 线索：同一国家内，按截至当前期的上榜次数逐次加深。
-const shade=(country,id,i)=>d3.interpolateRgb(VORONOI_COLORS[country],'#ffffff')(.46*(1-((appearanceHistory[i].get(cellId(id))||1)-1)/appearanceSpan));
-// 连续灰阶渐变长条：黑=累计次数最多，白=登场 1 次；下方仅标端点与中点，避免分档误读。
+const shadeAt=(country,count)=>d3.interpolateRgb(VORONOI_COLORS[country],'#ffffff')(.46*(1-(count-1)/appearanceSpan));
+const appearances=(s,i)=>appearanceHistory[i].get(systemKey(s))||1;
+const shade=(country,id,i)=>shadeAt(country,appearanceHistory[i].get(cellId(id))||1);
 const shadeScale=d3.select('#shadeScale');
-shadeScale.append('span').attr('class','sl-bar').attr('title','颜色越深表示累计上榜次数越多');
-const shadeTicks=d3.range(3).map(k=>({count:1+Math.round(appearanceSpan*(1-k/2)),pos:k*50}));
+const shadeBar=shadeScale.append('span').attr('class','sl-bar');
+const shadePoint=shadeBar.append('span').attr('class','sl-point');
+const shadeSample=d3.select('#shadeSample');
+const shadeTicks=[1,1+Math.round(appearanceSpan/2),maxAppearances].map(count=>({count,pos:100*(count-1)/appearanceSpan}));
 shadeScale.append('span').attr('class','sl-ticks').selectAll('b').data(shadeTicks).join('b')
   .style('left',d=>d.pos+'%').text(d=>d.count);
 const lensRadius=118;
@@ -176,6 +179,14 @@ function highlight(){
   const e=editions[current];
   const rank=hoverRank||(selection?.i===current?selection.rank:null);
   const sys=rank?e.layout.cells[rank-1]:null;
+  // 悬停优先于固定选择；无选择时使用当期排名最高的命中系统作为色标示例。
+  const rows=data[current].systems;
+  const machine=hoverRank?rows[hoverRank-1]:hover?null:rank?rows[rank-1]:null;
+  const country=machine?.country||hover||rows.find(activeSystem)?.country||rows[0].country;
+  const count=machine?appearances(machine,current):null;
+  shadeBar.style('background','linear-gradient(90deg,'+shadeAt(country,1)+','+shadeAt(country,maxAppearances)+')');
+  shadePoint.style('display',count?'block':'none').style('left',count?100*(count-1)/appearanceSpan+'%':null);
+  shadeSample.text(name(country)+(count?' · '+count+' 次':' 示例'));
   for(const f of [panel.trueView,panel.zoomView]){
     f.outline.attr('d',sys?pathOf(sys):null);
     f.systemOutline.attr('d',sys?pathOf(sys):null);

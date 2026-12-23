@@ -2,7 +2,7 @@
 
 document.getElementById('slot-3').insertAdjacentHTML('beforebegin', `<section class="panel seat-flow">
   <div class="section-head">
-    <h2>全球超算席位演变<span class="chart-help"><button type="button" aria-label="全球超算席位演变的编码与操作说明" aria-describedby="seatsGuide">i</button><span id="seatsGuide" role="tooltip"><b>厚度</b>表示上榜台数，每期共 500 台。<br><b>深色</b>播放时标出已播期次，筛选后标出命中席位。<br><b>操作</b>悬停查看该国台数，点击跳转期次。</span></span></h2>
+    <h2>全球超算席位演变<span class="chart-help"><button type="button" aria-label="全球超算席位演变的编码与操作说明" aria-describedby="seatsGuide">i</button><span id="seatsGuide" role="tooltip"><b>厚度</b>表示上榜台数，每期共 500 台。<br><b>实线</b>标出当前期次，虚线跟随鼠标。<br><b>筛选</b>原色表示命中席位，浅色表示其余席位。<br><b>操作</b>悬停查看该国台数，点击跳转期次。</span></span></h2>
     <div class="seat-key" aria-label="国家和地区"></div>
     <span id="seat-reading"></span>
   </div>
@@ -50,6 +50,13 @@ function connectSeatFlow(pickPeriod){
     .data([1993,2000,2005,2010,2015,2020,+dates.at(-1).slice(0,4)]).join('text')
     .attr('class','seat-axis').attr('x',year=>x(dates.findIndex(date=>date.startsWith(String(year)))))
     .attr('text-anchor','middle').text(d=>d);
+  // 实线跟随播放期次，原有的悬停虚线独立移动。
+  const playMarker=svg.append('g').attr('class','seat-playhead')
+    .attr('pointer-events','none').attr('aria-hidden','true');
+  const playLines=playMarker.selectAll('line').data(['#fff','#15385d']).join('line')
+    .attr('y1',15).attr('stroke',color=>color).attr('stroke-width',(_,i)=>i?2:5);
+  playMarker.append('path').attr('d','M-6,6H6L0,16Z')
+    .attr('fill','#15385d').attr('stroke','#fff').attr('stroke-width',1);
   const guide=svg.append('line').attr('y1',17).attr('stroke','#1d63c9').attr('stroke-width',1.5)
     .attr('stroke-dasharray','4 3').attr('pointer-events','none').attr('display','none');
   const cursor=svg.append('rect').attr('x',47).attr('y',17)
@@ -103,6 +110,7 @@ function connectSeatFlow(pickPeriod){
     labels.attr('y',value=>y(value)+5);
     years.attr('y',height-7);
     dateClip.attr('height',bottom-17);
+    playLines.attr('y2',bottom);
     cursor.attr('height',bottom-17);guide.attr('y2',bottom);
   }
   new ResizeObserver(layoutSeatChart).observe(svg.node());
@@ -121,15 +129,17 @@ function connectSeatFlow(pickPeriod){
       }))));
       drawMatching();
     }
-    // Explicit filters take precedence over the playback reveal window.
+    playMarker.attr('transform','translate('+x(index)+',0)');
+    // 只有显式的日期筛选才裁剪色带，播放时始终保留全部历史。
     hasDateFilter=Boolean(dateRange);
     first=dateRange?d3.bisectLeft(dateAt,dateRange[0]):0;
-    last=dateRange?d3.bisectRight(dateAt,dateRange[1])-1:useChartFilters?releases.length-1:index;
+    last=dateRange?d3.bisectRight(dateAt,dateRange[1])-1:releases.length-1;
     const left=x(Math.max(0,first-.5));
     const right=x(Math.min(releases.length-1,last+.5));
     dateClip.attr('x',left).attr('width',Math.max(0,right-left));
     filtered=useChartFilters||Boolean(view.continent)||view.countries.size<countryKeys.length;
-    $('seat-guide').textContent=filtered?'深色表示符合筛选的席位':'深色显示至当前期次';
+    $('seat-guide').textContent='色带厚度表示上榜台数，实线标出当前期次 '+dates[index]+
+      (filtered?'，原色表示命中席位，浅色表示其余席位。':'。');
     const count=key=>seatCount(index,key);
     $('seat-reading').textContent='中国 '+count('China')+' 台 · 美国 '+count('United States')+' 台';
   };
