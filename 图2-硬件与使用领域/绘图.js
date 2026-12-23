@@ -15,15 +15,7 @@ const segmentNames = {
   Vendor: '厂商', Classified: '保密机构', Others: '其他'
 };
 const dates = rawReleases.map(r => r.period.slice(0, 4) + '.' + r.period.slice(4));
-const releases = rawReleases.map((release, edition) => {
-  const extra = PARALLEL_DATA.editions[edition];
-  if (extra.period !== release.period) throw new Error('硬件数据与榜单期次不一致');
-  return release.systems.map(system => {
-    const [architecture, segment] = extra.values[system.rank - 1];
-    return {...system, edition, key: release.period + '-' + system.rank,
-      architecture: PARALLEL_DATA.architectures[architecture], segment: PARALLEL_DATA.segments[segment]};
-  });
-});
+const releases = rawReleases.map(release=>release.systems);
 const allRows = releases.flat();
 const byKey = new Map(allRows.map(row => [row.key, row]));
 function performance(value) {
@@ -81,7 +73,7 @@ const trackWidth = 20;
 const height = integrated ? 314 : 400;
 let width = 0;
 let order = [...axes];
-let selectedRows = allRows;
+let selectedRows = [];
 let hoveredKey = null, pinnedKey = null, visibleLimit = 200;
 let hoverCategory = null;
 let pendingFrame = 0;
@@ -193,8 +185,7 @@ function categoryCard(axis,c){
 }
 function drawCategorical(axis) {
   axis.selected = new Set();
-  const ranked = d3.rollups(allRows, rows=>rows.length,row=>row[axis.key])
-    .sort((a,b)=>b[1]-a[1]).map(([value,count])=>({value,count}));
+  const ranked = SYSTEM_DATA.ranked[axis.key].map(([value,count])=>({value,count}));
   const minCount=15/(bottomY-topY)*allRows.length;
   let headN=ranked.findIndex(d=>d.count<minCount);
   if(headN<4)headN=4;
@@ -292,11 +283,8 @@ function axisCard(event,title,value){
   AtlasTip.show(event,'axis-value-'+title+value,()=>({title:value}));
 }
 axes.forEach(layoutAxis);
-for (const row of allRows) {
-  row.y = axes.map(a=>a.scale ? a.scale(timeValue(row,a)) : a.centers.get(a.displayKey(row[a.key])));
-}
-// 国家按全部榜单里的上榜频次固定排序。分类内的空间按本次命中记录重新分配。
-const countryOrder=new Map(d3.rollups(allRows,rs=>rs.length,r=>r.country)
+// 仅在记录第一次进入视图时计算连续轴和分类中心坐标。
+const countryOrder=new Map([...SYSTEM_DATA.ranked.country]
   .sort((a,b)=>b[1]-a[1]||d3.ascending(a[0],b[0])).map(([c],i)=>[c,i]));
 axes.forEach((axis,index)=>{axis.slot=index;});
 let spreadTimer=null;
@@ -347,7 +335,7 @@ function layout() {
     a.x=52+i*(width-104)/(order.length-1);
     a.group.attr('transform','translate('+a.x+',0)');
   });
-  arrangeLines();paint();emphasize();
+  if(!integrated||window.atlasDashboard){arrangeLines();paint();emphasize();}
   window.atlasDashboard?.orderPies();
 }
 function paint() {
@@ -386,10 +374,17 @@ function describe(axis) {
 }
 function refresh(animate=false) {
   clearLine(); if(!integrated)pinnedKey=null; visibleLimit=200;
-  selectedRows=allRows.filter(row=>(!window.atlasDashboard || window.atlasDashboard.accept(row)) && axes.every(a=>{
+  const range=axes.find(a=>a.key==='date')?.range;
+  const start=range?d3.bisectLeft(dateAt,range[0]):0;
+  const end=range?d3.bisectRight(dateAt,range[1]):releases.length;
+  const candidates=!range?allRows:end===start+1?releases[start]:releases.slice(start,end).flat();
+  selectedRows=candidates.filter(row=>(!window.atlasDashboard || window.atlasDashboard.accept(row)) && axes.every(a=>{
     if(a.range){const value=timeValue(row,a);return value>=a.range[0] && value<=a.range[1];}
     return !a.selected?.size || a.selected.has(row[a.key]);
   }));
+  for(const row of selectedRows){
+    row.y ??= axes.map(a=>a.scale ? a.scale(timeValue(row,a)) : a.centers.get(a.displayKey(row[a.key])));
+  }
   for(const a of axes.filter(a=>a.blocks)){
     if(a.tail)syncTailPanel(a);
     const picked=c=>c.tail?c.tail.some(v=>a.selected.has(v)):a.selected.has(c.value);
@@ -454,7 +449,9 @@ $('records').ontoggle=drawTable;
 $('search').oninput=()=>{visibleLimit=200;drawTable();};
 if($('moreRows'))$('moreRows').onclick=()=>{visibleLimit+=200;drawTable();};
 
-layout();refresh();
+// 联动入口在时间轴初始化后统一刷新，避免先绘制两遍全量历史。
+layout();
+if(!integrated)refresh();
 new ResizeObserver(()=>{if(canvas.parentElement.clientWidth!==width) layout();}).observe(canvas.parentElement);
 new ResizeObserver(()=>{
   if(parent!==window)parent.postMessage({kind:'height',height:Math.ceil(document.body.getBoundingClientRect().height+16)},'*');
@@ -492,8 +489,10 @@ function pieCategory(a,row){
   return a.label(row[a.key]);
 }
 const pieKeys=new Map();
-for(const a of axes){
-  const totals=d3.rollups(allRows,rs=>rs.length,r=>pieCategory(a,r)).sort((x,y)=>y[1]-x[1]);
+for(const a of axes.filter(a=>a.key!=='date')){
+  const totals=a.key==='rmax'
+    ?d3.rollups(allRows,rs=>rs.length,r=>pieCategory(a,r)).sort((x,y)=>y[1]-x[1])
+    :SYSTEM_DATA.ranked[a.key].map(([value,count])=>[a.label(value),count]);
   pieKeys.set(a.key,totals.length>6?[...totals.slice(0,5).map(d=>d[0]),'其余类别']:totals.map(d=>d[0]));
 }
 function orderPies(){

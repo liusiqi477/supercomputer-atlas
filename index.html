@@ -3,10 +3,118 @@
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f3f1eb}
 iframe{position:absolute;left:50%;top:50%;width:1440px;height:800px;border:0;transform:translate(-50%,-50%) scale(var(--fit));background:#f3f1eb}
+#intro{position:fixed;inset:0;z-index:2;display:grid;place-items:center;overflow:auto;
+  font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;color:#244e80;text-align:center;
+  background:radial-gradient(ellipse at 50% 45%,#fff 12%,#f2f7ff 64%,#e4efff);
+  transition:opacity .18s ease-out}
+#intro::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(#87b0ec 1px,transparent 1.4px) center/22px 22px;
+  mask-image:radial-gradient(ellipse,transparent 30%,#0005)}
+#intro.done{opacity:0;pointer-events:none}
+.welcome{position:relative;width:min(92vw,590px);padding:20px 0}
+.eyebrow{font-weight:600;letter-spacing:.16em;font-size:12px;color:#386fb8}
+.eyebrow span{margin:0 5px}
+.mascot{display:block;margin:12px auto;width:min(320px,72vw,54vh)}
+#intro h1{margin:0;font:700 clamp(22px,4vw,33px)/1.5 Georgia,"Songti SC",SimSun,serif;letter-spacing:.08em;color:#163665}
+.fact{font-size:clamp(12px,2.2vw,14px);color:#526a86;margin:9px auto 20px;text-wrap:balance}
+.numbers{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:8px 20px;font-size:13px}
+.numbers b{font-size:20px;color:#205fb4;font-variant-numeric:tabular-nums}
+.track{height:5px;width:min(78%,330px);margin:32px auto 11px;border-radius:8px;overflow:hidden;background:#dbe9fb}
+.track i{display:block;background:linear-gradient(90deg,#275fc3,#4d9df4,#48b7bd);width:var(--loaded,0%);height:100%;border-radius:8px;transition:width .2s}
+#phase{font-size:13px;color:#426795}
+#retry{margin-top:12px;padding:6px 16px;border:0;border-radius:8px;background:#1d63c9;color:white;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+  .bot{animation:float 2.6s ease-in-out infinite}
+  .wave{transform-origin:242px 115px;animation:wave 2.6s ease-in-out infinite}
+  .eyes{transform-origin:180px 78px;animation:blink 3.5s infinite}
+  .leds{animation:pulse 1.1s ease-in-out infinite}
+  .shadow{transform-origin:180px 184px;animation:pulse 2.6s ease-in-out infinite}
+}
+@keyframes float{50%{transform:translateY(-7px)}}
+@keyframes wave{15%,38%{transform:rotate(12deg)}26%,49%{transform:rotate(-8deg)}}
+@keyframes blink{0%,42%,48%,100%{transform:scaleY(1)}45%{transform:scaleY(.09)}}
+@keyframes pulse{50%{opacity:.5;transform:scaleX(.92)}}
+.leds{transform-origin:207px 132px}
+@media(max-height:520px){.mascot{width:30vh;margin:5px auto}.track{margin-top:14px}.fact{margin:4px auto 8px}.welcome{padding:6px 0}}
+@media(prefers-reduced-motion:reduce){#intro,.track i{transition:none}}
 </style></head><body>
+<section id="intro" aria-label="正在打开全球超级计算机版图">
+  <div class="welcome">
+    <div class="eyebrow">TOP500 <span>·</span> 1993.06 — 2026.11</div>
+    <svg viewBox="0 0 360 200" aria-hidden="true" class="mascot">
+      <defs>
+        <linearGradient id="case" x2=".35" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cde2ff"/></linearGradient>
+        <linearGradient id="visor" x2="0" y2="1"><stop stop-color="#193f73"/><stop offset="1" stop-color="#122950"/></linearGradient>
+        <path id="spark" d="M0 -9 Q1 -1 8 0 Q1 1 0 9 Q-1 1 -8 0 Q-1 -1 0 -9Z"/>
+      </defs>
+      <ellipse cx="180" cy="111" rx="149" ry="43" transform="rotate(-13 180 111)" fill="none" stroke="#aecdf1" stroke-dasharray="4 5"/>
+      <g fill="#528ddd"><use href="#spark" x="69" y="64"/><use href="#spark" x="301" y="139"/></g>
+      <g fill="#ffab49"><use href="#spark" x="266" y="32"/><circle cx="50" cy="151" r="4"/><circle cx="313" cy="66" r="4"/></g>
+      <ellipse cx="180" cy="184" rx="72" ry="8" fill="#286ac7" opacity=".12" class="shadow"/>
+      <g class="bot" stroke="#275794" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M180 46V23" stroke-width="5"/>
+        <circle cx="180" cy="19" r="7" fill="#ffbb59"/>
+        <rect x="136" y="151" width="31" height="20" rx="8" fill="#427bd2"/>
+        <rect x="193" y="151" width="31" height="20" rx="8" fill="#427bd2"/>
+        <path d="M118 115Q98 120 96 135" stroke-width="10" fill="none"/>
+        <rect x="84" y="129" width="23" height="26" rx="11" fill="url(#case)" transform="rotate(20 95 142)"/>
+        <g class="wave">
+          <path d="M242 115Q264 114 265 96" stroke-width="10" fill="none"/>
+          <rect x="254" y="77" width="23" height="26" rx="11" fill="url(#case)"/>
+          <path d="M251 71L246 65 M266 65V57 M280 71L286 66" stroke="#4e8ce1"/>
+        </g>
+        <rect x="114" y="42" width="132" height="118" rx="25" fill="#83b3fb"/>
+        <rect x="114" y="37" width="132" height="117" rx="25" fill="url(#case)"/>
+        <rect x="125" y="49" width="110" height="61" rx="18" fill="url(#visor)"/>
+        <path d="M136 68Q136 59 147 59H172" fill="none" stroke="#4d70a2"/>
+        <g class="eyes" stroke="#89ebff" stroke-width="8"><path d="M155 73V82M205 73V82"/></g>
+        <path d="M172 86Q180 95 188 86" stroke="#bcf6ff" fill="none"/>
+        <path d="M143 90H149 M211 90H217" stroke="#ffad9e" stroke-width="4"/>
+        <rect x="130" y="121" width="100" height="21" rx="7" fill="#a3c9fb" stroke-width="2"/>
+        <path d="M140 128H180M140 135H180" stroke-width="2"/>
+        <g stroke="none" class="leds"><circle cx="195" cy="131.5" r="3.6" fill="#2377cf"/><circle cx="207" cy="131.5" r="3.6" fill="#0fa59c"/><circle cx="219" cy="131.5" r="3.6" fill="#ffab49"/></g>
+      </g>
+    </svg>
+    <h1>全球超级计算机版图</h1>
+    <p class="fact">TOP500 每半年发布一次，按超算解线性方程组的实测性能排名。</p>
+    <div class="numbers"><span><b>68</b> 期榜单</span><span><b>34,000</b> 条上榜记录</span><span><b>64</b> 个国家和地区</span></div>
+    <div class="track" aria-hidden="true"><i></i></div>
+    <div role="status" id="phase">正在唤醒小超算…</div>
+    <button type="button" id="retry" hidden>重新加载</button>
+  </div>
+</section>
 <script>
 function fitAtlas(){document.documentElement.style.setProperty('--fit',Math.min(innerWidth/1440,innerHeight/800))}
 fitAtlas();addEventListener('resize',fitAtlas);
+const intro=document.getElementById('intro');
+const phase=document.getElementById('phase');
+const retry=document.getElementById('retry');
+retry.onclick=()=>location.reload();
+const slow=setTimeout(()=>{
+  phase.textContent='加载时间较长，还在等候数据…';
+  retry.hidden=false;
+},20000);
+function atlasStatus(event){
+  const frame=document.getElementById('atlas');
+  if(!frame||event.source!==frame.contentWindow||event.data?.kind!=='atlas-startup')return;
+  const {state,loaded,total,caption}=event.data;
+  if(state==='error'){
+    clearTimeout(slow);
+    phase.textContent='榜单未能加载，请检查网络或项目文件。';
+    retry.hidden=false;
+    return;
+  }
+  intro.style.setProperty('--loaded',100*loaded/total+'%');
+  phase.textContent=caption;
+  if(state==='ready'){
+    clearTimeout(slow);
+    window.removeEventListener('message',atlasStatus);
+    frame.removeAttribute('inert');
+    intro.classList.add('done');
+    setTimeout(()=>intro.remove(),200);
+  }
+}
+window.addEventListener('message',atlasStatus);
 </script>
-<iframe title="全球超级计算机版图 · 三图联动" src="联动画布.html"></iframe>
+<iframe id="atlas" inert title="全球超级计算机版图 · 三图联动" src="联动画布.html?v=compact1"></iframe>
 </body></html>

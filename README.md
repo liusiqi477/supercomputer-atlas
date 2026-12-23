@@ -97,6 +97,18 @@ git clone https://github.com/liusiqi477/supercomputer-atlas.git
 
 本项目为静态可视化网页，无需配置后端服务或安装额外依赖。
 
+## 更新榜单数据
+
+直接打开 `index.html` 即可浏览已生成的作品。加载页的进度条表示已完成的脚本数量，图表就绪后自动进入作品。
+
+更新原始榜单、硬件分类、城市或版图后，在仓库根目录使用 Node.js 运行以下命令，无需安装 npm 包。
+
+```bash
+node tools/build-web.cjs
+```
+
+脚本读取 `公共` 下的 `top500.js`、`parallel-data.js`、`city-locations.js`、`atlas.js` 和 `voronoi-layout.js`，生成网页直接使用的 `atlas-data.js` 和 `atlas-layout.js`。提交数据更新时应一起提交这两个生成文件。新增榜单期次时还需更新过渡站点、标题和加载页的统计文字。
+
 ## 关于项目
 
 本项目为南开大学数据可视化课程小组作品，旨在通过多维可视化与交互分析，探索全球高性能计算的发展规律。

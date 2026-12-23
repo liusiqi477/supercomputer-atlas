@@ -2,8 +2,7 @@
 const continents={"亚洲": ["China", "Cyprus", "Hong Kong", "India", "Indonesia", "Israel", "Japan", "Kazakhstan", "Malaysia", "Oman", "Philippines", "Qatar", "Saudi Arabia", "Singapore", "South Korea", "Taiwan", "Thailand", "Turkey", "United Arab Emirates", "Uzbekistan", "Vietnam"], "欧洲": ["Austria", "Belarus", "Belgium", "Bulgaria", "Croatia", "Czechia", "Denmark", "Finland", "France", "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy", "Liechtenstein", "Luxembourg", "Netherlands", "Norway", "Poland", "Portugal", "Russia", "Slovakia", "Slovenia", "Spain", "Sweden", "Switzerland", "United Kingdom"], "北美洲": ["Canada", "Mexico", "Puerto Rico", "United States"], "南美洲": ["Argentina", "Brazil", "Colombia", "Peru", "Venezuela"], "非洲": ["Egypt", "Morocco", "Nigeria", "South Africa"], "大洋洲": ["Australia", "New Zealand"]};
 
 const view = {current:47, countries:new Set(), continent:'', offset:0, timer:null, descending:true};
-const totalByCountry=d3.rollup(allRows,rows=>rows.length,r=>r.country);
-const countryKeys=[...totalByCountry.keys()].sort((a,b)=>totalByCountry.get(b)-totalByCountry.get(a));
+const countryKeys=SYSTEM_DATA.ranked.country.map(([country])=>country);
 view.countries=new Set(countryKeys);
 const dateAxis=axes.find(a=>a.key==='date');
 const periodMarker=dateAxis.group.append('path').attr('d','M13,-4l-8,4 8,4Z').attr('fill','#202d24').attr('pointer-events','none');
@@ -162,7 +161,8 @@ const firstAppearanceColors=new Map(countryKeys.map(c=>
   [c,d3.interpolateRgb(VORONOI_COLORS[c],'#ffffff')(.30)]));
 function countryList(){
   const term=$('countryQuery').value.trim().toLowerCase();
-  const periodRows=periodAvailable ? releases[view.current].filter(r=>axes.every(a=>{
+  const useSummary=periodAvailable&&!axes.some(a=>a!==dateAxis&&(a.range||a.selected?.size));
+  const periodRows=periodAvailable&&!useSummary ? releases[view.current].filter(r=>axes.every(a=>{
     if(a.range){const v=timeValue(r,a);return v>=a.range[0] && v<=a.range[1];}
     return !a.selected?.size || a.selected.has(r[a.key]);
   })) : [];
@@ -173,7 +173,7 @@ function countryList(){
   $('countrySort').dataset.hint=(useMean?'平均性能':'上榜台数')+direction+'，点击切换排序方向';
   $('countrySort').setAttribute('aria-label',$('countrySort').dataset.hint);
   $('countries').parentElement.dataset.metric=metric;
-  const totals=d3.rollup(periodRows,rs=>({count:rs.length,mean:d3.mean(rs,r=>r.rmax),sum:d3.sum(rs,r=>r.rmax)}),r=>r.country);
+  const totals=useSummary?rawReleases[view.current].byCountry:d3.rollup(periodRows,rs=>({count:rs.length,mean:d3.mean(rs,r=>r.rmax),sum:d3.sum(rs,r=>r.rmax)}),r=>r.country);
   const scope=[...totals].filter(([c])=>withinRegion(c)).map(([country,stats])=>({country,...stats}));
   const shown=scope.filter(d=>(countryName(d.country)+' '+d.country).toLowerCase().includes(term))
     .sort((a,b)=>(view.descending?-1:1)*(a[metric]-b[metric])||countryName(a.country).localeCompare(countryName(b.country),'zh'));
@@ -227,11 +227,11 @@ function drawPlanet(){window.leaderFlight.draw(view.current,Boolean(view.timer))
 const drawSeats=connectSeatFlow(index=>{stopPlayback();setPeriod(index);});
 let selection=null;
 function card(target,s,i){
-  const loc=CITY_LOCATIONS.places[CITY_LOCATIONS.editions[rawReleases[i].period][s.rank-1]];
+  const city=s.city;
   const root=d3.select(target);root.selectAll('*').remove();
   root.append('small').text('TOP500 · '+dates[i]+'　全球第 '+s.rank+' 名');
   root.append('b').text(s.name);
-  root.append('span').attr('class','info-line').text([countryName(s.country),Number.isFinite(loc[1])&&Number.isFinite(loc[2])?loc[0]:''].filter(Boolean).join(' · '));
+  root.append('span').attr('class','info-line').text([countryName(s.country),city].filter(Boolean).join(' · '));
   root.append('span').attr('class','info-line').text('部署机构　'+(s.site||'未披露'));
   root.append('strong').text('HPL 实测性能　'+prettySpeed(s.rmax));
   target.style.setProperty('--accent',VORONOI_COLORS[s.country]);target.hidden=false;

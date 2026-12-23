@@ -21,8 +21,7 @@ const AtlasTip=(()=>{
   const pct=(n,total)=>total?(n/total*100).toFixed(1)+'%':'—';
   function machine(s,i){
     if(!s)return null;
-    const place=CITY_LOCATIONS.places[CITY_LOCATIONS.editions[rawReleases[i].period][s.rank-1]];
-    const city=place&&Number.isFinite(place[1])&&Number.isFinite(place[2])?place[0]:'';
+    const city=s.city;
     const location=[countryName(s.country),s.country==='China'?cityNames.get(city)||city:city];
     return {title:displayName(s),color:VORONOI_COLORS[s.country],side:'#'+s.rank,
       sub:location.filter(Boolean).join(' · '),value:rate(s.rmax)};

@@ -21,7 +21,14 @@ function connectSeatFlow(pickPeriod){
   const groupName=key=>key==='Other'?'其他':countryName(key);
   const groupColor=key=>key==='Other'?'#c9d7e8':VORONOI_COLORS[key];
   const summarize=rows=>d3.rollup(rows,items=>items.length,groupKey);
-  const totals=releases.map(summarize);
+  const totals=rawReleases.map(r=>{
+    const seats=new Map();
+    for(const [country,{count}] of r.byCountry){
+      const key=groupKey({country});
+      seats.set(key,(seats.get(key)||0)+count);
+    }
+    return seats;
+  });
   const svg=d3.select('#area-chart');
   const x=d3.scaleLinear().domain([0,releases.length-1]).range([47,930]);
   const y=d3.scaleLinear().domain([0,500]).range([222,17]);
@@ -123,7 +130,8 @@ function connectSeatFlow(pickPeriod){
       activeAxes.map(axis=>[axis.key,axis.range||[...axis.selected]])]);
     if(filters!==lastFilters){
       lastFilters=filters;
-      counts=releases.map(rows=>summarize(rows.filter(row=>acceptCountry(row)&&activeAxes.every(axis=>{
+      const unrestricted=!activeAxes.length&&!view.continent&&view.countries.size===countryKeys.length;
+      counts=unrestricted?totals:releases.map(rows=>summarize(rows.filter(row=>acceptCountry(row)&&activeAxes.every(axis=>{
         if(axis.range)return row[axis.key]>=axis.range[0]&&row[axis.key]<=axis.range[1];
         return axis.selected.has(row[axis.key]);
       }))));

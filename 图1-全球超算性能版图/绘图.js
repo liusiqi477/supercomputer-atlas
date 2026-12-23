@@ -120,42 +120,18 @@ const share=(part,total)=>{
 };
 const editions=data.map((r,i)=>{
   const byCountry=d3.group(r.systems,s=>s.country),layout=VORONOI_LAYOUT[i];
-  const total=d3.sum(r.systems,s=>s.rmax);
+  const total=r.total;
   const countries=[...byCountry].map(([country,systems])=>{
     const poly=layout.country[country],center=d3.polygonCentroid(poly);
-    return {country,systems,sum:d3.sum(systems,s=>s.rmax),poly,center,path:pathOf(poly),
+    return {country,systems,sum:r.byCountry.get(country).sum,poly,center,path:pathOf(poly),
       bounds:[d3.extent(poly,p=>p[0]),d3.extent(poly,p=>p[1])]};
   }).sort((a,b)=>b.sum-a.sum);
   return {total,countries,group:new Map(countries.map(c=>[c.country,c])),layout};
 });
 const radius=()=>R;
-// 数据从临时编号切换到官方编号时，单独匹配相邻两期的同一台系统。
-// 先核对上期名次及设备信息，再接受两边均唯一的设备组合。原始记录不改动。
-const formerIds=new Map();
-const switchAt=data.findIndex((r,i)=>i>0&&r.systems.every(s=>s.officialId)&&data[i-1].systems.every(s=>!s.officialId));
-if(switchAt>0){
-  const before=data[switchAt-1].systems,after=data[switchAt].systems;
-  const key=s=>JSON.stringify([s.country,s.name,s.site,s.cores,s.vendor]);
-  const used=new Set();
-  function link(s,old){
-    if(!s.new&&old&&!used.has(old.id)&&key(old)===key(s)){
-      formerIds.set(s.id,old.id);used.add(old.id);
-    }
-  }
-  for(const s of after)link(s,before[s.prev-1]);
-  const singles=arr=>new Map([...d3.group(arr,key)].filter(([,rows])=>rows.length===1).map(([k,[s]])=>[k,s]));
-  const unique=singles(before);
-  for(const [k,s] of singles(after))link(s,unique.get(k));
-}
-const cellId=id=>formerIds.get(id)||id;
-const systemKey=s=>cellId(s.id);
-const appearanceHistory=[];
-const running=new Map();
-for(const r of data){
-  for(const s of r.systems)running.set(systemKey(s),(running.get(systemKey(s))||0)+1);
-  appearanceHistory.push(new Map(running));
-}
-const maxAppearances=d3.max(running.values());
+// 设备编号和截至当期的上榜次数已在生成数据时核对。
+const systemKey=s=>s.id;
+const maxAppearances=SYSTEM_DATA.maxAppearances;
 // 单机、刻度和指针共用同一对数尺度。中点保留国家原色，首期与左侧排行一致。
 const shadePosition=d3.scaleLog().domain([1,Math.max(2,maxAppearances)]).clamp(true);
 const shadeRamps=new Map(Object.entries(VORONOI_COLORS).map(([country,base])=>{
@@ -164,8 +140,6 @@ const shadeRamps=new Map(Object.entries(VORONOI_COLORS).map(([country,base])=>{
   return [country,d3.scaleLinear().domain([0,.5,1]).range([light,base,dark])];
 }));
 const shadeAt=(country,count)=>shadeRamps.get(country)(shadePosition(count));
-const appearances=(s,i)=>appearanceHistory[i].get(systemKey(s))||1;
-const shade=(country,id,i)=>shadeAt(country,appearanceHistory[i].get(cellId(id))||1);
 const shadeScale=d3.select('#shadeScale');
 const shadeBar=shadeScale.append('span').attr('class','sl-bar');
 const shadePoint=shadeBar.append('span').attr('class','sl-point');
@@ -190,7 +164,7 @@ function highlight(){
   const rows=data[current].systems;
   const machine=hoverRank?rows[hoverRank-1]:hover?null:rank?rows[rank-1]:null;
   const country=machine?.country||hover||rows.find(activeSystem)?.country||rows[0].country;
-  const count=machine?appearances(machine,current):null;
+  const count=machine?.appearances??null;
   const ramp=shadeRamps.get(country);
   shadeBar.style('background','linear-gradient(90deg,'+ramp(0)+','+ramp(.5)+' 50%,'+ramp(1)+')');
   shadePoint.style('display',count?'block':'none').style('left',count?100*shadePosition(count)+'%':null);
@@ -427,7 +401,7 @@ function updateCells(f,i,layer,animate,scale){
       .classed('muted-cell',s=>!activeSystem(s))
       .attr('stroke-width',layer ? .34/scale:0).attr('stroke-linejoin','round')
       .each(function(s){
-        const poly=dest.layout.cells[s.rank-1],fill=activeSystem(s)?shade(s.country,s.id,i):mutedFill;
+        const poly=dest.layout.cells[s.rank-1],fill=activeSystem(s)?shadeAt(s.country,s.appearances):mutedFill;
         const oldFill=this.getAttribute('fill');
         if(!animate){
           this.setAttribute('d',pathOf(poly));this.setAttribute('fill',fill);return;
@@ -604,9 +578,9 @@ return renderNaturalAtlas;
 (() => {
   const svg=d3.select('#asteroids');
   const data=SYSTEM_DATA.releases;
-  const leaders=data.map(r=>r.systems.find(s=>s.rank===1));
+  const leaders=data.map(r=>r.systems[0]);
   const base=leaders[0].rmax;
-  const ratios=leaders.map(s=>s.rmax/base);
+  const ratios=data.map(r=>r.ratio);
   const powers=ratios.map(r=>Math.log10(r));
   const maxPower=Math.ceil(d3.max(powers));
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -726,7 +700,7 @@ return renderNaturalAtlas;
     const value=AtlasModel.performance(s.rmax),multiple=ratioText(ratios[index]);
     name.text(AtlasTip.displayName(s)).style('--leader-color',color);
     speed.text(value);gain.text(multiple);
-    const delta=index?s.rmax/leaders[index-1].rmax-1:0;
+    const delta=data[index].delta;
     change.text(!index?'首期基准':Math.abs(delta)<1e-7?'与上期持平':
       '较上期 '+(delta>0?'+':'')+(100*delta).toFixed(1)+'%');
     const event=limits.find(d=>d.first===index);

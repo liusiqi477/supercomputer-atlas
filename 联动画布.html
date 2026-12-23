@@ -2,7 +2,46 @@
 <link rel="stylesheet" href="公共/parallel-chart.css"><link rel="stylesheet" href="公共/dashboard.css"><script>
 const preview=new URLSearchParams(location.search).get('chart');
 if(['1','2','3'].includes(preview))document.documentElement.dataset.preview=preview;
-</script><link rel="stylesheet" href="图1-全球超算性能版图/样式.css"><link rel="stylesheet" href="图2-硬件与使用领域/样式.css"><link rel="stylesheet" href="图3-席位流图/样式.css"><link rel="stylesheet" href="公共/layout.css"></head>
+</script><link rel="stylesheet" href="图1-全球超算性能版图/样式.css"><link rel="stylesheet" href="图2-硬件与使用领域/样式.css"><link rel="stylesheet" href="图3-席位流图/样式.css"><link rel="stylesheet" href="公共/layout.css">
+<script defer src="公共/d3.min.js"></script>
+<script defer src="公共/decode.js?v=compact1"></script>
+<script defer src="公共/atlas-data.js?v=compact1"></script>
+<script defer src="公共/atlas-layout.js?v=compact1"></script>
+<script defer src="公共/model.js"></script>
+<script defer src="公共/transition-sites.js"></script>
+<script defer src="公共/tooltip.js?v=compact1"></script>
+<script defer src="图1-全球超算性能版图/绘图.js?v=compact1"></script>
+<script defer src="图2-硬件与使用领域/绘图.js?v=compact1"></script>
+<script defer src="图3-席位流图/绘图.js?v=compact1"></script>
+<script defer src="公共/dashboard.js?v=compact1"></script>
+<script>
+// 进度按实际完成的脚本计数，兼容本地 file:// 和 GitHub Pages。
+(()=>{
+  if(parent===window)return;
+  const scripts=document.querySelectorAll('script[defer][src]');
+  let loaded=0,finished=false;
+  function report(state,caption){
+    if(finished)return;
+    parent.postMessage({kind:'atlas-startup',state,loaded,total:scripts.length,caption},'*');
+    finished=state!=='loading';
+  }
+  function failed(){report('error','');}
+  window.addEventListener('error',failed);
+  for(const script of scripts){
+    script.addEventListener('error',failed,{once:true});
+    script.addEventListener('load',()=>{
+      loaded++;
+      report('loading',loaded<3?'正在整理 TOP500 榜单…':loaded<7?'正在拼好各期算力版图…':'正在连接三张图表…');
+    },{once:true});
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    window.removeEventListener('error',failed);
+    if(!window.atlasDashboard||!document.getElementById('count')?.textContent)return failed();
+    requestAnimationFrame(()=>report('ready','准备就绪'));
+  },{once:true});
+})();
+</script>
+</head>
 <body><main>
 <header class="mast">
   <h1>全球超级计算机版图</h1>
@@ -221,4 +260,4 @@ path.country-border{stroke:#9fb4cf!important;stroke-opacity:.9}
 
 
 </main><div id="tip" class="atlas-tip" role="tooltip" hidden></div>
-<script src="公共/d3.min.js"></script><script src="公共/top500.js"></script><script src="公共/atlas.js"></script><script src="公共/parallel-data.js"></script><script src="公共/voronoi-layout.js"></script><script src="公共/city-locations.js"></script><script src="公共/model.js"></script><script src="公共/transition-sites.js"></script><script src="公共/tooltip.js"></script><script src="图1-全球超算性能版图/绘图.js"></script><script src="图2-硬件与使用领域/绘图.js"></script><script src="图3-席位流图/绘图.js"></script><script src="公共/dashboard.js"></script></body></html>
+</body></html>
