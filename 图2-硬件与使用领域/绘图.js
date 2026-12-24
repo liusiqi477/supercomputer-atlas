@@ -1,6 +1,6 @@
 'use strict';
 // 本图的页面结构与绘图逻辑。总览与单图预览共用此文件。
-document.getElementById('slot-2').insertAdjacentHTML('beforebegin', `<section class="panel"><div class="section-head"><h2>硬件与使用领域<span class="chart-help"><button type="button" aria-label="硬件与使用领域的编码与操作说明" aria-describedby="parallelGuide">i</button><span id="parallelGuide" role="tooltip"><b>连线</b>每条代表一次上榜，原色区分国家或地区。分类内按国家分组排列，性能轴为对数刻度。<br><b>圆环</b>显示筛选后各类别的记录占比。<br><b>操作</b>拖选年份或性能，点击类别筛选。拖动轴标题换序，点击连线定位单机。</span></span></h2></div><div id="pies" aria-label="四个维度的筛选记录构成"></div><div class="filter-well"><div id="chips" aria-label="已选条件"></div></div><div class="parallel-scroll"><div class="parallel-stage"><canvas id="lineCanvas"></canvas><svg id="parallel" role="group" aria-label="五轴平行坐标"></svg></div></div><span id="selectionReading" hidden></span></section>`);
+document.getElementById('slot-2').insertAdjacentHTML('beforebegin', `<section class="panel"><div class="section-head"><h2>硬件与使用领域<span class="chart-help"><button type="button" aria-label="硬件与使用领域的编码与操作说明" aria-describedby="parallelGuide">i</button><span id="parallelGuide" role="tooltip"><b>连线</b>每条代表一次上榜，彩色区分国家或地区，同一时段内未选中的记录以浅灰色显示。分类内按国家分组排列，性能轴为对数刻度。<br><b>圆环</b>显示筛选后各类别的记录占比。<br><b>操作</b>拖选年份或性能，点击类别筛选。拖动轴标题换序，点击连线定位单机。</span></span></h2></div><div id="pies" aria-label="四个维度的筛选记录构成"></div><div class="filter-well"><div id="chips" aria-label="已选条件"></div></div><div class="parallel-scroll"><div class="parallel-stage"><canvas id="lineCanvas"></canvas><svg id="parallel" role="group" aria-label="五轴平行坐标"></svg></div></div><span id="selectionReading" hidden></span></section>`);
 
 const sideRoot = document.getElementById('filterHost')?.shadowRoot;
 const $ = id => document.getElementById(id) || sideRoot?.getElementById(id);
@@ -73,7 +73,7 @@ const trackWidth = 20;
 const height = integrated ? 314 : 400;
 let width = 0;
 let order = [...axes];
-let selectedRows = [];
+let periodLines = [], selectedRows = [], mutedRows = [];
 let hoveredKey = null, pinnedKey = null, visibleLimit = 200;
 let hoverCategory = null;
 let pendingFrame = 0;
@@ -292,11 +292,11 @@ function arrangeLines(animate=false){
   if(!integrated||!window.atlasDashboard)return;
   spreadTimer?.stop();spreadTimer=null;
   const moving=[];
-  const tween=animate && selectedRows.length<=1500 &&
+  const tween=animate && periodLines.length<=1500 &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches;
   for(const [i,axis] of order.entries()){
     if(axis.scale)continue;
-    const groups=d3.group(selectedRows,r=>axis.displayKey(r[axis.key]));
+    const groups=d3.group(periodLines,r=>axis.displayKey(r[axis.key]));
     const prev=order[i-1],next=order[i+1];
     // 同一国家内尽量沿用相邻轴的顺序。右侧尚未布局，用类别中心避免上次筛选影响本次排列。
     const nextY=!next?()=>0:next.scale?r=>r.y[next.slot]:r=>next.centers.get(next.displayKey(r[next.key]));
@@ -338,22 +338,36 @@ function layout() {
   if(!integrated||window.atlasDashboard){arrangeLines();paint();emphasize();}
   window.atlasDashboard?.orderPies();
 }
+function traceLine(row){
+  for(let i=1;i<order.length;i++){
+    const a=order[i-1],b=order[i];
+    ctx.moveTo(a.x+10,row.y[a.slot]);ctx.lineTo(b.x-10,row.y[b.slot]);
+  }
+}
 function paint() {
   ctx.clearRect(0,0,width,height);
+  // 未命中记录统一使用浅灰色，一次描边使重叠处保持浅淡。
+  const focused=row=>pinnedKey ? row.key===pinnedKey :
+    !hoverCategory || hoverCategory.axis.displayKey(row[hoverCategory.axis.key])===hoverCategory.value;
+  if(mutedRows.length||hoverCategory||pinnedKey){
+    ctx.strokeStyle='#d3d3d3';
+    ctx.lineWidth=.85;
+    ctx.globalAlpha=.62;
+    ctx.beginPath();
+    for(const row of mutedRows)traceLine(row);
+    if(hoverCategory||pinnedKey)for(const row of selectedRows)if(!focused(row))traceLine(row);
+    ctx.stroke();
+  }
   const n=selectedRows.length||1;
   const baseWidth=n<=500?1.2+.4*Math.min(1,(500-n)/400):Math.max(.85,1.2*(500/n)**.18);
   const baseAlpha=Math.min(.75,Math.max(.055,.4*(500/n)**.68));
-  for (const row of selectedRows) {
-    const hit=hoverCategory && hoverCategory.axis.displayKey(row[hoverCategory.axis.key])===hoverCategory.value;
-    const muted=hoverCategory && !hit;
+  ctx.lineWidth=hoverCategory?baseWidth+.4:baseWidth;
+  ctx.globalAlpha=hoverCategory?Math.min(.95,baseAlpha+.45):baseAlpha;
+  for(const row of selectedRows){
+    if(!focused(row))continue;
     ctx.strokeStyle=integrated?rowColor(row):'steelblue';
-    ctx.lineWidth=muted?baseWidth*.8:hit?baseWidth+.4:baseWidth;
-    ctx.globalAlpha=muted?baseAlpha*.12:hit?Math.min(.95,baseAlpha+.45):baseAlpha;
     ctx.beginPath();
-    for(let i=1;i<order.length;i++){
-      const a=order[i-1], b=order[i];
-      ctx.moveTo(a.x+10,row.y[a.slot]); ctx.lineTo(b.x-10,row.y[b.slot]);
-    }
+    traceLine(row);
     ctx.stroke();
   }
   ctx.globalAlpha=1;
@@ -377,12 +391,14 @@ function refresh(animate=false) {
   const range=axes.find(a=>a.key==='date')?.range;
   const start=range?d3.bisectLeft(dateAt,range[0]):0;
   const end=range?d3.bisectRight(dateAt,range[1]):releases.length;
-  const candidates=!range?allRows:end===start+1?releases[start]:releases.slice(start,end).flat();
-  selectedRows=candidates.filter(row=>(!window.atlasDashboard || window.atlasDashboard.accept(row)) && axes.every(a=>{
-    if(a.range){const value=timeValue(row,a);return value>=a.range[0] && value<=a.range[1];}
-    return !a.selected?.size || a.selected.has(row[a.key]);
-  }));
-  for(const row of selectedRows){
+  periodLines=!range?allRows:end===start+1?releases[start]:releases.slice(start,end).flat();
+  selectedRows=[];mutedRows=[];
+  for(const row of periodLines){
+    const matches=(!window.atlasDashboard || window.atlasDashboard.accept(row)) && axes.every(a=>{
+      if(a.range){const value=timeValue(row,a);return value>=a.range[0] && value<=a.range[1];}
+      return !a.selected?.size || a.selected.has(row[a.key]);
+    });
+    (matches?selectedRows:mutedRows).push(row);
     row.y ??= axes.map(a=>a.scale ? a.scale(timeValue(row,a)) : a.centers.get(a.displayKey(row[a.key])));
   }
   for(const a of axes.filter(a=>a.blocks)){

@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="公共/parallel-chart.css"><link rel="stylesheet" href="公共/dashboard.css"><script>
 const preview=new URLSearchParams(location.search).get('chart');
 if(['1','2','3'].includes(preview))document.documentElement.dataset.preview=preview;
-</script><link rel="stylesheet" href="图1-全球超算性能版图/样式.css"><link rel="stylesheet" href="图2-硬件与使用领域/样式.css"><link rel="stylesheet" href="图3-席位流图/样式.css"><link rel="stylesheet" href="公共/layout.css">
+</script><link rel="stylesheet" href="图1-全球超算性能版图/样式.css?v=softlines1"><link rel="stylesheet" href="图2-硬件与使用领域/样式.css"><link rel="stylesheet" href="图3-席位流图/样式.css?v=softlines1"><link rel="stylesheet" href="公共/layout.css?v=softlines1">
 <script defer src="公共/d3.min.js"></script>
 <script defer src="公共/decode.js?v=compact1"></script>
 <script defer src="公共/atlas-data.js?v=compact1"></script>
@@ -10,10 +10,10 @@ if(['1','2','3'].includes(preview))document.documentElement.dataset.preview=prev
 <script defer src="公共/model.js"></script>
 <script defer src="公共/transition-sites.js"></script>
 <script defer src="公共/tooltip.js?v=compact1"></script>
-<script defer src="图1-全球超算性能版图/绘图.js?v=compact1"></script>
-<script defer src="图2-硬件与使用领域/绘图.js?v=compact1"></script>
-<script defer src="图3-席位流图/绘图.js?v=compact1"></script>
-<script defer src="公共/dashboard.js?v=compact1"></script>
+<script defer src="图1-全球超算性能版图/绘图.js?v=softlines1"></script>
+<script defer src="图2-硬件与使用领域/绘图.js?v=softlines2"></script>
+<script defer src="图3-席位流图/绘图.js?v=softlines1"></script>
+<script defer src="公共/dashboard.js?v=softlines1"></script>
 <script>
 // 进度按实际完成的脚本计数，兼容本地 file:// 和 GitHub Pages。
 (()=>{

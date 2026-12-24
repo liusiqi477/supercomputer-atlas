@@ -1,6 +1,6 @@
 'use strict';
 // 本图的页面结构与绘图逻辑。总览与单图预览共用此文件。
-document.getElementById('slot-1').insertAdjacentHTML('beforebegin', `<section class="world-card"><div class="world-title"><h2>全球超算性能版图<span class="chart-help"><button type="button" aria-label="性能版图的编码与操作说明" aria-describedby="mapGuide">i</button><span id="mapGuide" role="tooltip"><b>面积</b>表示实测性能占全榜的比例。<br><b>颜色</b>区分国家或地区。每格一台，同一国家内颜色越深代表累计上榜次数越多。悬停单机可在色标上查看次数，金边标出榜首。<br><b>联动</b>点击单机，在图二定位。<br><b>火箭</b>横向位置表示相对首期榜首的性能倍数，每向右一格增长至十倍。</span></span></h2><span id="count"></span></div><div class="shade-legend" aria-label="累计上榜次数颜色深浅比例尺"><span class="sl-label">累计上榜次数</span><span class="sl-scale" id="shadeScale"></span><span class="sl-sample" id="shadeSample"></span></div><div id="world"></div>
+document.getElementById('slot-1').insertAdjacentHTML('beforebegin', `<section class="world-card"><div class="world-title"><h2>全球超算性能版图<span class="chart-help"><button type="button" aria-label="性能版图的编码与操作说明" aria-describedby="mapGuide">i</button><span id="mapGuide" role="tooltip"><b>面积</b>表示实测性能占全榜的比例。<br><b>颜色</b>区分国家或地区。每格一台，同一国家内颜色越深代表累计上榜次数越多。悬停单机可在色标上查看次数，浅灰色描边标出榜首。<br><b>联动</b>点击单机，在图二定位。<br><b>火箭</b>横向位置表示相对首期榜首的性能倍数，每向右一格增长至十倍。</span></span></h2><span id="count"></span></div><div class="shade-legend" aria-label="累计上榜次数颜色深浅比例尺"><span class="sl-label">累计上榜次数</span><span class="sl-scale" id="shadeScale"></span><span class="sl-sample" id="shadeSample"></span></div><div id="world"></div>
 <section class="asteroid-band planet" aria-labelledby="leaderTrajectoryTitle">
   <div class="asteroid-head trajectory-head">
     <h3 id="leaderTrajectoryTitle">榜首性能</h3>
@@ -179,15 +179,9 @@ function makeLayers(parent,isZoom){
   const scene=parent.append('g'),fills=scene.append('g'),systems=scene.append('g'),borders=scene.append('g');
   const outline=scene.append('path').attr('class','selected-border').attr('fill','none').attr('stroke','#293c34');
   const systemOutline=scene.append('path').attr('class','system-outline').attr('fill','none').attr('stroke','#402232');
-  const leader=parent.append('g').attr('class','top-system').attr('pointer-events','none');
-  leader.append('path').attr('class','gold-base');
-  leader.append('path').attr('class','gold-stroke');
-  leader.append('path').attr('class','gold-wave');
-  const badge=leader.append('g');
-  badge.append('circle').attr('r',7.1);
-  badge.append('text').attr('y',3.2).text('1');
+  const leader=parent.append('path').attr('class','top-system').attr('pointer-events','none');
   const labels=parent.append('g').attr('pointer-events','none');
-  return {clips,scene,fills,systems,borders,outline,systemOutline,labels,isZoom,leader,badge};
+  return {clips,scene,fills,systems,borders,outline,systemOutline,labels,isZoom,leader};
 }
 function bindHover(svg,panel){
   let pressedRank=null;
@@ -278,24 +272,6 @@ function labelRows(groups,e,scale,layer,isZoom,lensOn){
   }
   return rows;
 }
-// 选取榜首单元内部、避开国家文字的位置。
-function badgePosition(poly,center,label){
-  const width=label?Math.max(label.text.length*label.font*.54,(label.value||'').length*label.font*.3):0;
-  const height=label?label.font*(label.value?1.15:.65):0;
-  const [x0,x1]=d3.extent(poly,d=>d[0]),[y0,y1]=d3.extent(poly,d=>d[1]);
-  let best=center,room=-Infinity;
-  for(let y=y0;y<=y1;y+=2)for(let x=x0;x<=x1;x+=2){
-    if(!d3.polygonContains(poly,[x,y]))continue;
-    let r=label?Math.hypot(Math.max(0,Math.abs(x-label.x)-width),Math.max(0,Math.abs(y-label.y)-height)):Infinity;
-    for(let j=0;j<poly.length;j++){
-      const [u,v]=poly[j],[a,b]=poly[(j+1)%poly.length];
-      r=Math.min(r,Math.abs((a-u)*(y-v)-(b-v)*(x-u))/(Math.hypot(a-u,b-v)||1));
-    }
-    const score=Math.min(r,10)-.025*Math.hypot(x-center[0],y-center[1]);
-    if(score>room){best=[x,y];room=score;}
-  }
-  return best;
-}
 // 同一台机器蝉联时，沿质心发出的相同射线匹配两期轮廓，避免顶点数变化造成扭转。
 function radialSamples(poly,rays=countryCircle,center=d3.polygonCentroid(poly)){
   const [cx,cy]=center;
@@ -315,32 +291,20 @@ function drawLeader(f,i,scale,layer,animate){
   const changed=previous&&(leader.name!==previous.name||leader.country!==previous.country);
   const visible=layer&&activeSystem(leader);
   f.leader.interrupt().attr('display',visible?null:'none').attr('opacity',1);
-  const wave=f.leader.select('.gold-wave').interrupt().attr('opacity',0);
   if(!visible){f.leaderShape=null;return;}
   const poly=editions[i].layout.cells[0].map(([x,y])=>[x*scale,y*scale]);
-  const center=d3.polygonCentroid(poly);
-  const label=f.visibleLabels.find(d=>d.country===leader.country);
-  const badge=badgePosition(poly,center,label);
-  const paths=f.leader.selectAll('path');
-  function paintLeader(points,position){
-    f.badge.attr('transform','translate('+position.join(',')+')');
-    paths.attr('d',pathOf(points));
-  }
   if(animate&&!changed&&f.leaderShape){
-    const shape=d3.interpolateArray(radialSamples(f.leaderShape.poly),radialSamples(poly));
-    const location=d3.interpolateArray(f.leaderShape.badge,badge);
+    const shape=d3.interpolateArray(radialSamples(f.leaderShape),radialSamples(poly));
     f.leader.transition().duration(morphTime()).ease(d3.easeCubicInOut)
-      .tween('outline',()=>t=>paintLeader(shape(t),location(t)))
-      .on('end',()=>paintLeader(poly,badge));
+      .attrTween('d',()=>t=>pathOf(shape(t)))
+      .on('end',()=>f.leader.attr('d',pathOf(poly)));
   }else{
-    paintLeader(poly,badge);
+    f.leader.attr('d',pathOf(poly));
     if(animate&&changed){
       f.leader.attr('opacity',0).transition().delay(165).duration(95).attr('opacity',1);
-      wave.attr('opacity',.92).attr('stroke-width',1.6).transition().delay(215).duration(290)
-        .ease(d3.easeCubicOut).attr('stroke-width',10).attr('opacity',0);
     }
   }
-  f.leaderShape={poly,badge};
+  f.leaderShape=poly;
 }
 // 单元是凸多边形。取两期所有顶点的辐角，在两条轮廓上找到对应点。
 // 比固定点数的采样保留了更多尖角，t=0、1 时仍为榜单原始边界。

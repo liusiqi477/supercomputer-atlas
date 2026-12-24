@@ -274,7 +274,7 @@ function choose(row){
     view.current=row.edition;
     view.offset=(Math.abs(old-view.current)>=Math.abs(end-view.current)?old:end)-view.current;
     syncDateRange();refresh();
-  }else{drawWorld();drawDetails();emphasize();}
+  }else{drawWorld();drawDetails();paint();emphasize();}
 }
 function hoverWorld(rank){
   hoveredKey=rank?releases[view.current][rank-1].key:null;emphasize();
@@ -282,7 +282,7 @@ function hoverWorld(rank){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pinnedKey){choose(null);AtlasTip.hide();}});
 function update(){
   hits=new Set(selectedRows.map(r=>r.key));
-  if(selection&&(selection.i!==view.current||!hits.has(pinnedKey))){selection=null;pinnedKey=null;emphasize();}
+  if(selection&&(selection.i!==view.current||!hits.has(pinnedKey))){selection=null;pinnedKey=null;paint();emphasize();}
   chips();updateCurrent();
 }
 function clear(){
