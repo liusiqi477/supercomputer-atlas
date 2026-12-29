@@ -475,23 +475,22 @@ new ResizeObserver(()=>{
 
 function chips(){
   const items=[];
-  function add(type,key,label,remove,color){items.push({type,key,label,remove,color});}
-  if(view.continent)add('region',view.continent,view.continent,()=>{$('continent').value='';view.continent='';refresh();},'#755d83');
+  function add(type,key,label,remove){items.push({type,key,label,remove});}
+  if(view.continent)add('region',view.continent,view.continent,()=>{$('continent').value='';view.continent='';refresh();});
   if(view.countries.size<=4)for(const c of view.countries){
-    add('country',c,countryName(c),()=>{view.countries.delete(c);refresh();},VORONOI_COLORS[c]);
+    add('country',c,countryName(c),()=>{view.countries.delete(c);refresh();});
   }
   for(const a of axes){
     if(a.range&&(a!==dateAxis||view.offset)){
-      add(a.key,'range',describe(a),()=>clearAxis(a),axisColors[a.key]);
+      add(a.key,'range',describe(a),()=>clearAxis(a));
     }
     if(!a.selected)continue;
     for(const v of a.selected){
-      add(a.key,v,a.label(v),()=>toggleCategory(a,v),axisColors[a.key]);
+      add(a.key,v,a.label(v),()=>toggleCategory(a,v));
     }
   }
   d3.select('#chips').selectAll('button').data(items,d=>d.type+'|'+d.key).join('button')
     .text(d=>d.label+' ×').attr('aria-label',d=>'清除 '+d.label)
-    .style('--chip-ink',d=>d.color).style('--chip-bg',d=>d3.interpolateRgb(d.color,'#ffffff')(.88))
     .on('click',(_,d)=>d.remove());
 }
 

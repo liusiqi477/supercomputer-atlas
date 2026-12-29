@@ -2,18 +2,18 @@
 <link rel="stylesheet" href="公共/parallel-chart.css"><link rel="stylesheet" href="公共/dashboard.css"><script>
 const preview=new URLSearchParams(location.search).get('chart');
 if(['1','2','3'].includes(preview))document.documentElement.dataset.preview=preview;
-</script><link rel="stylesheet" href="图1-全球超算性能版图/样式.css?v=softlines1"><link rel="stylesheet" href="图2-硬件与使用领域/样式.css"><link rel="stylesheet" href="图3-席位流图/样式.css?v=softlines1"><link rel="stylesheet" href="公共/layout.css?v=softlines1">
+</script><link rel="stylesheet" href="图1-全球超算性能版图/样式.css?v=softlines1"><link rel="stylesheet" href="图2-硬件与使用领域/样式.css?v=filters3"><link rel="stylesheet" href="图3-席位流图/样式.css?v=softlines1"><link rel="stylesheet" href="公共/layout.css?v=softlines1">
 <script defer src="公共/d3.min.js"></script>
-<script defer src="公共/decode.js?v=compact1"></script>
+<script defer src="公共/decode.js?v=filters3"></script>
 <script defer src="公共/atlas-data.js?v=compact1"></script>
 <script defer src="公共/atlas-layout.js?v=compact1"></script>
 <script defer src="公共/model.js"></script>
 <script defer src="公共/transition-sites.js"></script>
 <script defer src="公共/tooltip.js?v=compact1"></script>
-<script defer src="图1-全球超算性能版图/绘图.js?v=softlines1"></script>
-<script defer src="图2-硬件与使用领域/绘图.js?v=softlines2"></script>
+<script defer src="图1-全球超算性能版图/绘图.js?v=filters3"></script>
+<script defer src="图2-硬件与使用领域/绘图.js?v=filters3"></script>
 <script defer src="图3-席位流图/绘图.js?v=softlines1"></script>
-<script defer src="公共/dashboard.js?v=softlines1"></script>
+<script defer src="公共/dashboard.js?v=filters3"></script>
 <script>
 // 进度按实际完成的脚本计数，兼容本地 file:// 和 GitHub Pages。
 (()=>{
@@ -111,7 +111,7 @@ header .sub{margin-top:1px;font-size:9.5px}
 #sideToggle{flex:0 0 auto;font-size:10px;padding:5px 8px}
 #sideBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
 #countries{max-height:clamp(88px,24vh,180px)}
-.list-actions{flex-wrap:nowrap;white-space:nowrap}.list-actions select{width:92px;min-width:0;flex:1;padding:1px 3px;font-size:9px}.list-actions .text-button{flex:0 0 auto}
+.list-actions{flex-wrap:nowrap;white-space:nowrap}.list-actions .text-button{flex:0 0 auto}
 .sidebar{font-size:9.5px}.side-section{padding:5px 8px}.side-section h3,.section-head h3{font-size:9px;line-height:1.25;margin-bottom:2px;color:#687469;letter-spacing:.06em}
 .field-row{margin:4px 0 2px}.sidebar select,.sidebar input[type=search]{font-size:9.5px;padding:2px 5px}.sidebar input[type=checkbox]{width:11px;height:11px}
 .text-button,.only,#countrySort{font-size:9px;padding:1px 3px}#countryQuery{font-size:9.5px;padding:2px 6px}.list-actions{margin:1px 0 2px;gap:4px}
@@ -154,10 +154,9 @@ path.country-border{stroke:#aab2a7!important;stroke-opacity:.95}
 .sidebar{font-size:14px}.side-section{padding:8px 10px}.side-section h3,.section-head h3,#sideToggle,.field-row,.sidebar label,.sidebar details summary{font-size:14px}
 .sidebar select,.sidebar input[type=search],#countryQuery,#countrySort,.sidebar .text-button,.tools label,.list-actions button,.country-row label,.row-total,.sidebar .result,.sidebar .empty,.sidebar details p,.sidebar small{font-size:13px}
 .sidebar input[type=checkbox]{width:14px;height:14px}.country-grid{--row-h:29px}#countries{max-height:calc(10 * var(--row-h) + 2px)}.country-row{min-height:0}.list-actions{gap:4px}.field-row{margin-top:6px}
-.list-actions #metric{flex:1;max-width:105px;font-size:13px;padding:2px 3px}
 .list-actions #countrySort{min-width:24px;margin:0;color:#245d4b;font-size:16px;line-height:22px}
 .country-row label,.row-name{min-width:0}.row-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row-total{white-space:nowrap}.country-grid[data-metric="mean"] .row-total{font-size:12px;letter-spacing:-.25px}
+.row-total{white-space:nowrap}
 :host{--ink:#34463d;--green:#276552;--muted:#627469;--line:#dce2d8;--paper:#fffefa;--soft:#f1f5ee;font-family:"Segoe UI","Microsoft YaHei",sans-serif}
 .sidebar{background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:none;font-variant-numeric:tabular-nums}
 .sidebar .side-section{padding:10px 11px;border-color:var(--line)}
@@ -188,8 +187,7 @@ path.country-border{stroke:#aab2a7!important;stroke-opacity:.95}
 .sidebar #continent{text-align:right;width:118px}
 .sidebar #countryQuery{padding-inline:2px;font-size:12.5px}
 .sidebar .list-actions{margin:9px 0 6px;gap:6px}
-.sidebar .list-actions #metric{max-width:91px;border:0;font-weight:600;padding:0}
-.sidebar .list-actions #countrySort{margin-right:auto;min-width:20px}
+.sidebar .list-actions #countrySort{margin-right:auto;font-size:13px;font-weight:600;line-height:22px}
 .sidebar #countryChecks input,.sidebar .tools input{accent-color:var(--green);margin:0}
 .sidebar #countries{background:#f8f7f2;border-color:#d5d9cf;border-radius:2px;scrollbar-width:thin}
 .sidebar .country-row{background:#fffefa;border-color:#e0e2da}
@@ -230,7 +228,7 @@ path.country-border{stroke:#9fb4cf!important;stroke-opacity:.9}
 <label class="field-row" for="continent">大洲 <select id="continent"><option value="">全部大洲</option></select></label>
 <div class="field-row"><label for="countryQuery">国家或地区</label><small id="countryCount"></small></div>
 <input id="countryQuery" type="search" placeholder="搜索中文或英文名称" autocomplete="off">
-<div class="list-actions"><select id="metric" aria-label="国家或地区排行指标" title="平均性能为当期符合筛选的系统 Rmax 的算术平均值"><option value="count">上榜台数</option><option value="mean">平均性能</option></select><button id="countrySort" class="text-button" type="button" aria-label="切换排序方向">↓</button><button id="checkShown" class="text-button" title="全选当前列表" aria-label="全选当前列表">全选</button><button id="clearShown" class="text-button" title="清空当前列表" aria-label="清空当前列表">清空</button></div>
+<div class="list-actions"><button id="countrySort" class="text-button" type="button" aria-label="按上榜台数排序">上榜台数 ↓</button><button id="checkShown" class="text-button" title="全选当前列表" aria-label="全选当前列表">全选</button><button id="clearShown" class="text-button" title="清空当前列表" aria-label="清空当前列表">清空</button></div>
 <div class="country-grid"><div id="countryChecks" role="group" aria-label="选择国家或地区"></div><div id="countries" role="group" aria-label="国家或地区多选列表"></div></div>
 </section>
 <section class="side-section"><h3>显示设置</h3><div class="tools"><label><input id="layer" type="checkbox" checked> 显示单台系统</label></div></section>

@@ -3,6 +3,10 @@
 .filter-well .mini{margin:0}.filter-well #chips:not(:empty)+.mini{display:none}
 .right .filter-well #chips{display:flex;align-content:flex-start;flex-wrap:wrap;gap:2px 4px;overflow:auto;max-height:40px;min-height:0;margin:0}
 .right .filter-well #chips:empty{display:none}
+.filter-well #chips{--chip-ink:var(--accent);--chip-bg:#e4ecf9}
+@supports (color:color-mix(in srgb,blue,white)){
+  .filter-well #chips{--chip-bg:color-mix(in srgb,var(--accent) 12%,white)}
+}
 .filter-well #chips button{font-size:11px;line-height:15px;padding:1px 5px;border-radius:4px;border:1px solid var(--chip-ink);border-left-width:3px;color:#333a32;background:var(--chip-bg)}
 #parallel .category.picked .block{fill:var(--axis-ink);stroke:var(--axis-ink);stroke-width:.7}
 #parallel .category .cat-label{fill:var(--foreground);font-size:11px;pointer-events:none}

@@ -147,7 +147,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPlaybac
 Object.keys(continents).forEach(c=>$('continent').add(new Option(c,c)));
 $('continent').onchange=()=>{view.continent=$('continent').value;view.countries=new Set(countryKeys);refresh();};
 $('countryQuery').oninput=()=>countryList();
-$('metric').onchange=()=>{$('countries').scrollTop=0;countryList();};
 $('countrySort').onclick=()=>{view.descending=!view.descending;$('countries').scrollTop=0;countryList();};
 $('sideToggle').onclick=()=>{
   const expanded=$('sideToggle').getAttribute('aria-expanded')==='true';
@@ -166,18 +165,15 @@ function countryList(){
     if(a.range){const v=timeValue(r,a);return v>=a.range[0] && v<=a.range[1];}
     return !a.selected?.size || a.selected.has(r[a.key]);
   })) : [];
-  const metric=$('metric').value;
-  const useMean=metric==='mean';
   const direction=view.descending?'降序':'升序';
-  $('countrySort').textContent=view.descending?'↓':'↑';
-  $('countrySort').dataset.hint=(useMean?'平均性能':'上榜台数')+direction+'，点击切换排序方向';
+  $('countrySort').textContent=view.descending?'上榜台数 ↓':'上榜台数 ↑';
+  $('countrySort').dataset.hint='上榜台数'+direction+'，点击切换排序方向';
   $('countrySort').setAttribute('aria-label',$('countrySort').dataset.hint);
-  $('countries').parentElement.dataset.metric=metric;
-  const totals=useSummary?rawReleases[view.current].byCountry:d3.rollup(periodRows,rs=>({count:rs.length,mean:d3.mean(rs,r=>r.rmax),sum:d3.sum(rs,r=>r.rmax)}),r=>r.country);
+  const totals=useSummary?rawReleases[view.current].byCountry:d3.rollup(periodRows,rs=>({count:rs.length,sum:d3.sum(rs,r=>r.rmax)}),r=>r.country);
   const scope=[...totals].filter(([c])=>withinRegion(c)).map(([country,stats])=>({country,...stats}));
   const shown=scope.filter(d=>(countryName(d.country)+' '+d.country).toLowerCase().includes(term))
-    .sort((a,b)=>(view.descending?-1:1)*(a[metric]-b[metric])||countryName(a.country).localeCompare(countryName(b.country),'zh'));
-  const max=d3.max(scope,d=>d[metric])||1;
+    .sort((a,b)=>(view.descending?-1:1)*(a.count-b.count)||countryName(a.country).localeCompare(countryName(b.country),'zh'));
+  const max=d3.max(scope,d=>d.count)||1;
   for(const [id,enable] of [['checkShown',true],['clearShown',false]]){
     $(id).onclick=()=>{for(const d of shown){if(enable)view.countries.add(d.country);else view.countries.delete(d.country);}refresh();};
   }
@@ -203,18 +199,17 @@ function countryList(){
       const current=row.__data__;
       if(!current)return null;
       const total='总计 '+AtlasTip.rate(current.sum);
-      return {value:$('metric').value==='mean'?current.count+' 台 · '+total:total};
+      return {value:total};
     });
   }).on('pointerleave.tip',AtlasTip.hide);
-  rows.select('.bar').style('width',d=>100*d[metric]/max+'%')
+  rows.select('.bar').style('width',d=>100*d.count/max+'%')
     .style('background',d=>firstAppearanceColors.get(d.country));
   boxes.select('input').property('checked',d=>view.countries.has(d.country));
   rows.select('label').each(function(d){
     const label=d3.select(this);
-    const average=prettySpeed(d.mean);
 
     label.select('.row-name').text(countryName(d.country));
-    label.select('.row-total').text(useMean?average:d.count+' 台');
+    label.select('.row-total').text(d.count+' 台');
   });
   $('countryChecks').style.height=$('countries').clientHeight+'px';
   $('countryChecks').scrollTop=$('countries').scrollTop;

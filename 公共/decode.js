@@ -7,7 +7,7 @@ function decodeAtlas(dict,periods,ranked,maxAppearances){
       site:dict.sites[s],city:dict.cities[t],rmax,architecture:dict.architectures[a],
       segment:dict.segments[g],appearances,edition,key:period+'-'+(j+1)
     }));
-    const byCountry=new Map(stats.map(([c,[count,sum]])=>[dict.countries[c],{count,sum,mean:sum/count}]));
+    const byCountry=new Map(stats.map(([c,[count,sum]])=>[dict.countries[c],{count,sum}]));
     return {period,systems,byCountry,total,ratio,delta};
   });
   return {releases,ranked,maxAppearances};

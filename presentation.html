@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全球超级计算机版图 · TOP500</title>
+<link rel="stylesheet" href="presentation/story.css">
+<script defer src="公共/d3.min.js"></script>
+<script defer src="presentation/offline.js"></script>
+<script defer src="presentation/geodata.js"></script>
+<script defer src="presentation/earth.js"></script>
+<script defer src="presentation/story.js"></script>
+</head><body>
+<main id="stage" data-mode="0">
+ <iframe id="canvas" width="1440" height="800" title="全球超级计算机版图 · 原始联动画布" inert></iframe>
+ <div id="night"></div>
+ <canvas id="sphere" width="2400" height="1350" aria-hidden="true"></canvas>
+ <canvas id="pins" width="2400" height="1350" aria-hidden="true"></canvas>
+ <section id="cover">
+   <div id="title">
+    <div id="mast"><i></i>1993.06—2026.11</div>
+    <h1>全球超级计算机版图</h1>
+    <div id="facts"><span><b>68</b> 期 TOP500 榜单</span><span><b>34,000</b> 条上榜记录</span><span><b>64</b> 个国家和地区</span></div>
+   </div>
+   <ol id="questions">
+    <li><b>01</b><span>全球超级计算机的算力资源如何分布？</span></li>
+    <li><b>02</b><span>超算性能、硬件架构及使用领域之间存在怎样的关联？</span></li>
+    <li><b>03</b><span>全球超算竞争格局如何随时间演变？</span></li>
+   </ol>
+   <div id="source"><i></i>部署城市　仅显示有可靠坐标的地点</div>
+ </section>
+ <header><b id="folio"></b><h2></h2><time></time></header>
+ <div id="guide" aria-live="polite"></div>
+ <div id="caseTitle"></div>
+ <div id="live" role="status"></div>
+ <div id="failure" hidden>无法载入画布，请检查项目资源。<button onclick="location.reload()">重新载入</button></div>
+ <footer>
+   <nav aria-label="章节"></nav>
+   <div class="tools">
+    <button id="replay" title="重新快放 R">重播</button><button id="pause">暂停</button><button id="skip">跳过</button>
+    <button id="full" title="全屏 F" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button>
+    <button id="prev" title="上一步 ←" aria-label="上一步">←</button><output id="page"></output><button id="next" title="下一步 → 或空格" aria-label="下一步">→</button>
+   </div>
+ </footer>
+ <div id="progress" aria-hidden="true"></div>
+</main></body></html>

@@ -577,11 +577,9 @@ return renderNaturalAtlas;
     .on('pointerenter',(e,i)=>AtlasTip.show(e,'tick-'+i,()=>({title:AtlasTip.rate(base*10**i)})))
     .on('pointerleave',AtlasTip.hide);
   const track=scene.append('path').attr('fill','none').attr('stroke','#a8bdb0')
-    .attr('stroke-width',1.4).attr('stroke-dasharray','2 4').attr('stroke-linecap','round');
+    .attr('stroke-width',1).attr('stroke-opacity',.6).attr('stroke-linecap','round');
   const trail=scene.append('path').attr('fill','none').attr('stroke','#2c795d')
     .attr('stroke-width',2.1).attr('stroke-linecap','round');
-  const stops=scene.selectAll('circle').data(d3.range(maxPower+1)).join('circle')
-    .attr('r',2.8).attr('stroke','#fffefa').attr('stroke-width',1.2);
   const guide=scene.append('line').attr('stroke','#ad782a').attr('stroke-width',1.2);
   const pin=scene.append('circle').attr('fill','#b98430').attr('r',2.6);
   // 火箭水平朝右；三态火焰：前进大火、后退无火、停留小火。
@@ -623,7 +621,6 @@ return renderNaturalAtlas;
     trail.attr('d',path);
     guide.attr('x1',x(power)).attr('x2',x(power)).attr('y1',py+4).attr('y2',baseline);
     pin.attr('cx',x(power)).attr('cy',baseline);
-    stops.attr('fill',d=>d<=power?'#1d63c9':'#d0ddef').attr('opacity',d=>Math.min(1,Math.max(0,(Math.abs(x(d)-x(power))-19)/5)));
     labels.style('fill',d=>d<=power?'#144ea3':'#8fa2ba');
     rocket.attr('transform','translate('+px+','+py+')');
   }
@@ -638,7 +635,6 @@ return renderNaturalAtlas;
     stems.attr('y1',lineY).attr('y2',baseline+3);
     labels.attr('y',baseline+17);
     marks.select('rect').attr('y',baseline);
-    stops.attr('cx',x).attr('cy',lineY);
     render(shown);
   }
   function freeze(){
