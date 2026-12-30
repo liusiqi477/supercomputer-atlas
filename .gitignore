@@ -1,0 +1,11 @@
+# Local presentation and speaking notes
+/presentation.html
+/presentation/
+/汇报稿*.md
+/验收记录*.md
+
+# Local report and submission files
+/*.pdf
+/*.tex
+/*.synctex.gz
+/*.zip
